@@ -11,3 +11,10 @@ all_event_logs/
 # Experiment results
 baselines/results_per_log/
 approach_suffix_v2/results_per_log/
+
+# Revision planning documents (IJCAI resubmission)
+REVISION_PLAN.md
+spec/
+tasks/
+Partial_Order_Graphs_for_Predictive_Process_Monitoring.pdf
+baselines/Predicting Process Activities and Timestamps with entity embeddings neural networks.pdf

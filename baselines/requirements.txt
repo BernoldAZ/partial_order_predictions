@@ -25,6 +25,10 @@ pm4py==2.7.8
 networkx
 pulp==2.9.0
 
+# ── Automata baseline (AUTOMATA/, TRAIN_EVAL_PDFA.py) ─────────────────────────
+# ALERGIA state-merging learner for probabilistic automata
+aalpy==2.0.0
+
 # ── Progress bars ─────────────────────────────────────────────────────────────
 tqdm==4.66.2
 

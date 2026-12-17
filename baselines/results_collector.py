@@ -12,6 +12,8 @@ RESULT_DIRS = {
     "ED-LSTM":           "ED_LSTM_results",
     "SEP-LSTM":          "SEP_LSTM_results",
     #"BEST":              "BEST_results",
+    "PDFA-bucket":       "PDFA_BUCKET_results",
+    "Sets2Sets":         "SETS2SETS_results",
 }
 
 METRICS = {
@@ -35,6 +37,8 @@ METRICS = {
 
 # Partial-order metrics replaced by po_ttne_results.pkl when po_source == "ttne"
 PO_KEYS = ("ges_exact", "bo_combined", "bo_order_sim", "bo_content_f1")
+# Models that predict bucket orders natively: their GES/BOS are never replaced
+NATIVE_PO_DIRS = {"PDFA_BUCKET_results", "SETS2SETS_results"}
 
 def _load_runs(log_dir, result_dir_base, run_id=None, po_source="total"):
     """Load averaged_results.pkl for all existing runs (or only `run_id` if given).
@@ -42,6 +46,8 @@ def _load_runs(log_dir, result_dir_base, run_id=None, po_source="total"):
     po_source="total": GES/BOS from the total-order suffix (averaged_results.pkl).
     po_source="ttne":  GES/BOS from the TTNE-derived partial order (po_ttne_results.pkl),
                        NaN when that file does not exist.
+    po_source="ttne_val": same, with the threshold calibrated on the validation set
+                       (po_ttne_val_results.pkl, eval_ttne_partial_order_val.py).
     """
     pattern = os.path.join(
         log_dir,
@@ -55,8 +61,9 @@ def _load_runs(log_dir, result_dir_base, run_id=None, po_source="total"):
     for path in sorted(glob.glob(pattern)):
         with open(path, "rb") as f:
             res = pickle.load(f)
-        if po_source == "ttne":
-            po_path = os.path.join(os.path.dirname(path), "po_ttne_results.pkl")
+        if po_source in ("ttne", "ttne_val") and result_dir_base not in NATIVE_PO_DIRS:
+            po_file = "po_ttne_results.pkl" if po_source == "ttne" else "po_ttne_val_results.pkl"
+            po_path = os.path.join(os.path.dirname(path), po_file)
             po = {}
             if os.path.isfile(po_path):
                 with open(po_path, "rb") as f:

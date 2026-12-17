@@ -84,7 +84,9 @@ def train_eval(log_name,
                run_id=1,
                results_dir=None,
                do_train=True,
-               do_eval=True):
+               do_eval=True,
+               eval_split='test',
+               test_variant=None):
     """Training and automatically evaluating the NDA version of SuTraN
     with the parameters used in the SuTraN paper.
 
@@ -106,6 +108,16 @@ def train_eval(log_name,
     run_id : int
         Run identifier used to set the random seed, ensuring each
         repetition trains with a different initialization. (default: 1)
+    eval_split : {'test', 'val'}
+        Set on which the final inference runs. 'test' (default) runs the
+        full test-set evaluation. 'val' only writes the validation-set
+        predictions to VAL_SET_RESULTS/ (used to calibrate the bucketing
+        threshold without test data) and returns.
+    test_variant : {None, 'prefixflip', 'prefixrandom'}
+        If set, the test set is read from test_tensordataset_<variant>.pt
+        (create_perturbed_test_data.py: tied prefix events reordered, labels
+        identical) and the results go to TEST_SET_RESULTS_<variant>/.
+        Default None: the normal test set.
     """
     def load_dict(path_name):
         with open(path_name, 'rb') as file:
@@ -197,7 +209,9 @@ def train_eval(log_name,
     val_dataset = torch.load(temp_path)
 
     # Test set 
-    temp_path = os.path.join('results_per_log', log_name, 'test_tensordataset.pt')
+    assert test_variant is None or eval_split == 'test'
+    test_file = 'test_tensordataset.pt' if test_variant is None else f'test_tensordataset_{test_variant}.pt'
+    temp_path = os.path.join('results_per_log', log_name, test_file)
     test_dataset = torch.load(temp_path)
 
     # For the prefix event token features: slice out only 
@@ -351,12 +365,14 @@ def train_eval(log_name,
     from SuTraN.inference_procedure import inference_loop
 
     # Initializing directory for final test set results 
-    results_path = os.path.join(backup_path, "TEST_SET_RESULTS")
+    results_path = os.path.join(backup_path, "TEST_SET_RESULTS" if eval_split == 'test' else "VAL_SET_RESULTS")
+    if test_variant is not None:
+        results_path += f"_{test_variant}"
     os.makedirs(results_path, exist_ok=True)
 
     _test_start = time.time()
     inf_results, inference_time, evaluation_time = inference_loop(model,
-                                 test_dataset,
+                                 test_dataset if eval_split == 'test' else val_dataset,
                                  remaining_runtime_head,
                                  outcome_bool,
                                  1, # num_categoricals_pref,
@@ -369,6 +385,10 @@ def train_eval(log_name,
                                  do_eval=do_eval,
                                  return_timing=True)
     testing_time = time.time() - _test_start
+
+    if eval_split == 'val':
+        print("Validation-set predictions written to {}".format(results_path))
+        return
 
     if not do_eval:
         with open(os.path.join(results_path, 'inference_time.pkl'), 'wb') as _f:

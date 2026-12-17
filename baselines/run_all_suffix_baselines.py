@@ -1,6 +1,6 @@
 #!/usr/bin/env python
-"""Run all suffix baselines (SuTraN, CRTP-LSTM, ED-LSTM, SEP-LSTM, BEST, ASTON)
-on all event logs.
+"""Run all suffix baselines (SuTraN, CRTP-LSTM, ED-LSTM, SEP-LSTM, BEST, ASTON,
+PDFA-bucket, Sets2Sets) on all event logs.
 
 Each combination runs in a fresh subprocess so the GPU is fully released
 between runs (process exit guarantees CUDA context cleanup).
@@ -33,6 +33,14 @@ Train / eval control (mirrors approach_suffix_v2/run_all_suffix.py):
     python run_all_suffix_baselines.py --run-ids 1 2 3 4 5 --workers 8 --no-train
         # skip training, load the saved trained_model.pt / best_model.pkl,
         # then evaluate (fails if no saved model exists for that run id)
+    python run_all_suffix_baselines.py --run-ids 1 2 3 4 5 --workers 8 --eval-split val
+        # load the saved model and only write validation-set predictions to
+        # <model>_results_runN/VAL_SET_RESULTS/ (implies --no-train); used by
+        # eval_ttne_partial_order_val.py to calibrate the bucketing threshold
+    python run_all_suffix_baselines.py --run-ids 1 2 3 4 5 --workers 8 --test-variant prefixflip
+        # load the saved model and evaluate it on the perturbed test set from
+        # create_perturbed_test_data.py, writing <model>_results_runN/
+        # TEST_SET_RESULTS_prefixflip/ (implies --no-train); see eval_instability.py
 
 Usage with docker (run from baselines/):
     docker run -it --rm -v $(pwd):/app --gpus all ppm-sutran-best python3 run_all_suffix_baselines.py --workers 15 --run-id 1
@@ -47,6 +55,8 @@ Arguments
    --no-train            skip training, load the saved model
    --no-eval             skip evaluation, only time inference
    --force               re-evaluate even if the result exists (implies --no-train)
+   --eval-split {test,val}  set the final inference runs on (default test; val implies --no-train)
+   --test-variant {prefixflip,prefixrandom}  evaluate on a perturbed test set (implies --no-train)
 """
 
 import argparse
@@ -71,11 +81,15 @@ MODELS = [
     "ED_LSTM",
     "SEP_LSTM",
     "BEST",
+    "PDFA_bucket",
+    "Sets2Sets",
     #"ASTON",
 ]
 
 # Models that require a tss_index parameter (non-data-aware variants).
 _NDA_MODELS = {"SuTraN_NDA", "CRTP_LSTM_NDA", "ED_LSTM", "SEP_LSTM"}
+# Models whose train_eval accepts eval_split / test_variant
+_SPLIT_MODELS = {"SuTraN_NDA", "ED_LSTM", "SEP_LSTM"}
 
 EVENT_LOGS = [
     "BPIC15_1",
@@ -98,6 +112,8 @@ _RESULT_DIRS = {
     "SEP_LSTM":      "SEP_LSTM_results",
     "BEST":          "BEST_results",
     "ASTON":         "ASTON_results",
+    "PDFA_bucket":   "PDFA_BUCKET_results",
+    "Sets2Sets":     "SETS2SETS_results",
 }
 
 # Maps model name → the TRAIN_EVAL_*.py module to import.
@@ -110,6 +126,8 @@ _MODULE_MAP = {
     "SEP_LSTM":      "TRAIN_EVAL_SEP_LSTM",
     "BEST":          "TRAIN_EVAL_BEST",
     "ASTON":         "TRAIN_EVAL_ASTON",
+    "PDFA_bucket":   "TRAIN_EVAL_PDFA",
+    "Sets2Sets":     "TRAIN_EVAL_SETS2SETS",
 }
 
 # ---------------------------------------------------------------------------
@@ -124,7 +142,15 @@ def _run_result_dir(model, log_name, run_id):
     return os.path.join(_RESULTS_BASE, log_name, f"{_RESULT_DIRS[model]}_run{run_id}")
 
 
-def result_exists(model, log_name, run_id, do_eval=True):
+def result_exists(model, log_name, run_id, do_eval=True, eval_split="test", test_variant=None):
+    if test_variant is not None:
+        path = os.path.join(_run_result_dir(model, log_name, run_id),
+                            f"TEST_SET_RESULTS_{test_variant}", "averaged_results.pkl")
+        return os.path.isfile(path)
+    if eval_split == "val":
+        path = os.path.join(_run_result_dir(model, log_name, run_id),
+                            "VAL_SET_RESULTS", "suffix_acts_decoded.pt")
+        return os.path.isfile(path)
     marker = "averaged_results.pkl" if do_eval else "inference_time.pkl"
     path = os.path.join(_run_result_dir(model, log_name, run_id),
                         "TEST_SET_RESULTS", marker)
@@ -225,7 +251,8 @@ class _OOMError(Exception):
 
 
 def _build_model_code(model, log_name, tss_index, run_id, results_dir,
-                      use_cpu=False, do_train=True, do_eval=True):
+                      use_cpu=False, do_train=True, do_eval=True, eval_split="test",
+                      test_variant=None):
     module = _MODULE_MAP[model]
     if model in _NDA_MODELS:
         call_args = f"log_name={log_name!r}, tss_index={tss_index}, run_id={run_id}, results_dir={results_dir!r}"
@@ -235,6 +262,10 @@ def _build_model_code(model, log_name, tss_index, run_id, results_dir,
         call_args += ", do_train=False"
     if not do_eval:
         call_args += ", do_eval=False"
+    if eval_split != "test":
+        call_args += f", eval_split={eval_split!r}"
+    if test_variant is not None:
+        call_args += f", test_variant={test_variant!r}"
     call = f"m.train_eval({call_args})"
 
     cpu_env = "import os; os.environ['CUDA_VISIBLE_DEVICES'] = ''\n" if use_cpu else ""
@@ -279,17 +310,20 @@ def _run_subprocess(code):
 # Per-job runner (one model × one log)
 # ---------------------------------------------------------------------------
 
-def _train_one(model, log_name, tss, run_id, progress_file, do_train=True, do_eval=True):
+def _train_one(model, log_name, tss, run_id, progress_file, do_train=True, do_eval=True,
+               eval_split="test", test_variant=None):
     log_progress(progress_file, "RUNNING", model, log_name)
     try:
         dst = _run_result_dir(model, log_name, run_id)
         try:
             _run_subprocess(_build_model_code(model, log_name, tss, run_id, dst,
-                                              use_cpu=False, do_train=do_train, do_eval=do_eval))
+                                              use_cpu=False, do_train=do_train, do_eval=do_eval,
+                                              eval_split=eval_split, test_variant=test_variant))
         except _OOMError:
             log_progress(progress_file, "OOM→CPU", model, log_name)
             _run_subprocess(_build_model_code(model, log_name, tss, run_id, dst,
-                                              use_cpu=True, do_train=do_train, do_eval=do_eval))
+                                              use_cpu=True, do_train=do_train, do_eval=do_eval,
+                                              eval_split=eval_split, test_variant=test_variant))
 
         # train_eval now writes straight into the run dir; this move only fires
         # for legacy output left in the fixed <MODEL>_results directory.
@@ -304,7 +338,7 @@ def _train_one(model, log_name, tss, run_id, progress_file, do_train=True, do_ev
 
 
 def _run_combination(model, log_name, run_id, progress_file, do_train=True, do_eval=True,
-                     force=False):
+                     force=False, eval_split="test", test_variant=None):
     """Run one model × log combination. Called from thread pool."""
     if not data_exists(log_name):
         print(f"[SKIP-NO-DATA] model={model} | log={log_name}", flush=True)
@@ -313,10 +347,16 @@ def _run_combination(model, log_name, run_id, progress_file, do_train=True, do_e
         print(f"[SKIP-NO-DATA] model={model} | log={log_name} — run create_aston_data.py first",
               flush=True)
         return
-    if not force and result_exists(model, log_name, run_id, do_eval):
+    if model == "PDFA_bucket" and run_id != 1:
+        print(f"[SKIP-DETERMINISTIC] model={model} | log={log_name} | run={run_id}", flush=True)
+        return
+    if (eval_split != "test" or test_variant is not None) and model not in _SPLIT_MODELS:
+        print(f"[SKIP-UNSUPPORTED] model={model} | log={log_name}", flush=True)
+        return
+    if not force and result_exists(model, log_name, run_id, do_eval, eval_split, test_variant):
         print(f"[SKIP] model={model} | log={log_name}", flush=True)
         return
-    if force:
+    if force or eval_split == "val" or test_variant is not None:
         do_train = False
     tss = None
     if model in _NDA_MODELS:
@@ -325,7 +365,8 @@ def _run_combination(model, log_name, run_id, progress_file, do_train=True, do_e
             print(f"[SKIP-NO-TSS] model={model} | log={log_name} "
                   f"— tss_index.txt missing, re-run preprocessing", flush=True)
             return
-    _train_one(model, log_name, tss, run_id, progress_file, do_train, do_eval)
+    _train_one(model, log_name, tss, run_id, progress_file, do_train, do_eval, eval_split,
+               test_variant)
 
 
 # ---------------------------------------------------------------------------
@@ -352,7 +393,7 @@ def _run_preprocessing():
 
 
 def run_all_suffix(run_id=1, progress_file=None, workers=1, do_train=True, do_eval=True,
-                   force=False):
+                   force=False, eval_split="test", test_variant=None):
     progress_file = progress_file or _progress_file_for_run(run_id)
     os.makedirs(_RESULTS_BASE, exist_ok=True)
 
@@ -370,7 +411,7 @@ def run_all_suffix(run_id=1, progress_file=None, workers=1, do_train=True, do_ev
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         futures = {
             pool.submit(_run_combination, model, log_name, run_id, progress_file,
-                        do_train, do_eval, force): (model, log_name)
+                        do_train, do_eval, force, eval_split, test_variant): (model, log_name)
             for log_name in EVENT_LOGS
             for model in MODELS
         }
@@ -384,7 +425,8 @@ def run_all_suffix(run_id=1, progress_file=None, workers=1, do_train=True, do_ev
 
 
 def run_all_suffix_repeats(run_ids=(1, 2, 3, 4, 5), workers=1, progress_file=None,
-                           do_train=True, do_eval=True, force=False):
+                           do_train=True, do_eval=True, force=False, eval_split="test",
+                           test_variant=None):
     """Run the full model × log grid for every run_id in `run_ids` using a
     single shared thread pool, so exactly `workers` subprocesses stay busy
     across the whole job set (the pool is never drained between run_ids).
@@ -412,7 +454,7 @@ def run_all_suffix_repeats(run_ids=(1, 2, 3, 4, 5), workers=1, progress_file=Non
             for log_name in EVENT_LOGS:
                 for model in MODELS:
                     fut = pool.submit(_run_combination, model, log_name, run_id, pf,
-                                      do_train, do_eval, force)
+                                      do_train, do_eval, force, eval_split, test_variant)
                     futures[fut] = (run_id, model, log_name)
         for fut in concurrent.futures.as_completed(futures):
             run_id, model, log_name = futures[fut]
@@ -478,14 +520,33 @@ if __name__ == "__main__":
              "--no-train: the saved model is loaded and only evaluation is "
              "redone, overwriting the existing TEST_SET_RESULTS.",
     )
+    parser.add_argument(
+        "--eval-split",
+        choices=["test", "val"],
+        default="test",
+        help="Set the final inference runs on. 'val' loads the saved model "
+             "(implies --no-train) and only writes validation-set predictions "
+             "to VAL_SET_RESULTS/. (default: test)",
+    )
+    parser.add_argument(
+        "--test-variant",
+        choices=["prefixflip", "prefixrandom"],
+        default=None,
+        help="Evaluate the saved model (implies --no-train) on the perturbed "
+             "test set test_tensordataset_<variant>.pt from "
+             "create_perturbed_test_data.py; results go to "
+             "TEST_SET_RESULTS_<variant>/. (default: normal test set)",
+    )
     args = parser.parse_args()
     if args.run_ids:
         run_all_suffix_repeats(run_ids=args.run_ids, workers=args.workers,
                                progress_file=args.progress_file,
                                do_train=not args.no_train, do_eval=not args.no_eval,
-                               force=args.force)
+                               force=args.force, eval_split=args.eval_split,
+                               test_variant=args.test_variant)
     else:
         run_all_suffix(run_id=args.run_id, progress_file=args.progress_file,
                        workers=args.workers,
                        do_train=not args.no_train, do_eval=not args.no_eval,
-                       force=args.force)
+                       force=args.force, eval_split=args.eval_split,
+                       test_variant=args.test_variant)

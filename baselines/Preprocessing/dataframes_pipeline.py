@@ -272,6 +272,62 @@ def remove_overlapping_testPrefs(test_pref_suff,
         return prefix_df_test, suffix_df_test, timeLabel_df_test, actLabel_df_test
 
 
+def _flip_prefix_blocks(prefix_df, case_id, timestamp):
+    """Reverse event order within each parallel block of an already-built
+    prefix_df (i.e. applied AFTER the prefix/suffix split), so prefix
+    membership and all suffix-side labels stay identical to the non-flip
+    run. Only the within-block row order changes.
+
+    Since 'ts_prev' is a row-order .diff() computed upstream, every row in
+    a same-timestamp block has ts_prev == 0 except the block's original
+    first row, which holds the real elapsed time since the previous block.
+    After reversing, that real gap is reassigned to whichever row is now
+    first in the block, and the rest are set to 0.
+
+    Same as approach_suffix_v2/data_creation/Preprocessing/dataframes_pipeline.py.
+    """
+    def _flip_block(g):
+        if len(g) < 2:
+            return g
+        gap_val = g['ts_prev'].iloc[0]
+        g = g.iloc[::-1].copy()
+        g['ts_prev'] = 0.0
+        g.iloc[0, g.columns.get_loc('ts_prev')] = gap_val
+        return g
+
+    return (prefix_df.groupby([case_id, timestamp], sort=False, group_keys=False)
+                     .apply(_flip_block)
+                     .reset_index(drop=True))
+
+
+def _shuffle_prefix_blocks(prefix_df, case_id, timestamp, seed=42):
+    """Randomly permute event order within each parallel block of an
+    already-built prefix_df (i.e. applied AFTER the prefix/suffix split),
+    so prefix membership and all suffix-side labels stay identical to the
+    non-random run. Only the within-block row order changes.
+
+    Same 'ts_prev' fix-up as _flip_prefix_blocks: after permuting, the real
+    gap value is reassigned to whichever row is now first in the block, and
+    the rest are set to 0.
+
+    Same as approach_suffix_v2/data_creation/Preprocessing/dataframes_pipeline.py.
+    """
+    rng = np.random.default_rng(seed)
+
+    def _shuffle_block(g):
+        if len(g) < 2:
+            return g
+        gap_val = g['ts_prev'].iloc[0]
+        g = g.iloc[rng.permutation(len(g))].copy()
+        g['ts_prev'] = 0.0
+        g.iloc[0, g.columns.get_loc('ts_prev')] = gap_val
+        return g
+
+    return (prefix_df.groupby([case_id, timestamp], sort=False, group_keys=False)
+                     .apply(_shuffle_block)
+                     .reset_index(drop=True))
+
+
 def main_dataframe_pipeline(log,
                             log_name, 
                             start_date, 
@@ -290,7 +346,9 @@ def main_dataframe_pipeline(log,
                             num_casefts = [], 
                             cat_eventfts = [], 
                             num_eventfts = [], 
-                            outcome=None):
+                            outcome=None,
+                            flip_prefix_test=False,
+                            random_prefix_test=False):
     """_summary_
 
     Parameters
@@ -448,6 +506,14 @@ def main_dataframe_pipeline(log,
                                                      act_label = act_label, cat_casefts = cat_casefts, 
                                                      num_casefts = num_casefts, cat_eventfts = cat_eventfts, 
                                                      num_eventfts = num_eventfts)
+    # Test-time perturbation of the tie-breaking rule (default off): reorder the
+    # events within each bucket of the test prefixes only; labels stay identical.
+    if flip_prefix_test:
+        test_pref_suff = (_flip_prefix_blocks(test_pref_suff[0], case_id, timestamp),) + test_pref_suff[1:]
+
+    if random_prefix_test:
+        test_pref_suff = (_shuffle_prefix_blocks(test_pref_suff[0], case_id, timestamp),) + test_pref_suff[1:]
+
     if mode == 'preferred':
         # Removing invalid prefixes from overlapping test cases. 
         test_pref_suff = remove_overlapping_testPrefs(test_pref_suff, outcome, 

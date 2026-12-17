@@ -29,7 +29,9 @@ def log_to_tensors(log,
                    num_casefts = [], 
                    cat_eventfts = [], 
                    num_eventfts = [], 
-                   outcome = None):
+                   outcome = None,
+                   flip_prefix_test = False,
+                   random_prefix_test = False):
     """Returns train or test data in batched datasets. 
 
     Parameters
@@ -124,6 +126,10 @@ def log_to_tensors(log,
         (i.e. contain either 0 or 1), and the binary value should be 
         constant for every event (i.e. dataframe row) pertaining 
         to the same case ID. 
+    flip_prefix_test, random_prefix_test : bool
+        Test-time perturbation (default False): reverse / randomly permute
+        the events within each bucket of the test prefixes only, after the
+        prefix/suffix split. Used by create_perturbed_test_data.py.
     """
     # Temporary fix, variable should be removed in all other functions as well 
     log_transformed = False
@@ -146,7 +152,9 @@ def log_to_tensors(log,
                                                                                                                                                             num_casefts,
                                                                                                                                                             cat_eventfts,
                                                                                                                                                             num_eventfts,
-                                                                                                                                                            outcome)
+                                                                                                                                                            outcome,
+                                                                                                                                                            flip_prefix_test=flip_prefix_test,
+                                                                                                                                                            random_prefix_test=random_prefix_test)
 
     # New-block labels: 1.0 if suffix event starts a new block (timestamp differs
     # from the previous event), 0.0 if concurrent (same block) or padding.
