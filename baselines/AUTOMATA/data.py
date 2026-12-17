@@ -82,7 +82,7 @@ def train_cases(log_dir, meta):
     return cases
 
 
-def test_samples(log_dir, meta):
-    """Per test sample: (prefix buckets, true suffix acts, true suffix new-bucket bits)."""
+def test_samples(log_dir, meta, split='test'):
+    """Per sample of `split` (default test): (prefix buckets, true suffix acts, true suffix new-bucket bits)."""
     return [(to_buckets(p_acts, p_bits), s_acts, s_bits)
-            for p_acts, p_bits, s_acts, s_bits in load_split(log_dir, 'test', meta)]
+            for p_acts, p_bits, s_acts, s_bits in load_split(log_dir, split, meta)]

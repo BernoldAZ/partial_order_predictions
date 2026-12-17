@@ -59,26 +59,53 @@ def _walk(model, symbols):
     return state
 
 
-def most_probable_suffix(state):
-    """Symbols of the most probable complete continuation from `state` (END excluded),
-    or None if END cannot be reached. Dijkstra with -log p; ties: AALpy's transition order."""
-    heap, tie, done = [(0.0, 0, state, [])], 1, set()
+def _best_next(model):
+    """state_id -> next state on the most probable complete continuation (None: take END).
+    States that cannot reach END are missing. One Dijkstra backwards from END over all
+    states (edge weights -log p), so every prediction only follows pointers. Computed
+    once per model and cached on it."""
+    if hasattr(model, '_best_next'):
+        return model._best_next
+    preds, dist, nxt, heap, tie = {}, {}, {}, [], 0
+    for s in model.states:
+        for t, p in s.transitions:
+            if p <= 0:
+                continue
+            if t.output == END:                     # stop directly from s
+                w = -math.log(p)
+                if w < dist.get(s.state_id, math.inf):
+                    dist[s.state_id], nxt[s.state_id] = w, None
+            else:
+                preds.setdefault(t.state_id, []).append((s, -math.log(p)))
+    for s in model.states:
+        if s.state_id in dist:
+            heapq.heappush(heap, (dist[s.state_id], tie, s))
+            tie += 1
+    done = set()
     while heap:
-        cost, _, s, path = heapq.heappop(heap)
-        if s is None:                               # reached END
-            return path
+        d, _, s = heapq.heappop(heap)
         if s.state_id in done:
             continue
         done.add(s.state_id)
-        for nxt, p in s.transitions:
-            if p <= 0:
-                continue
-            if nxt.output == END:
-                heapq.heappush(heap, (cost - math.log(p), tie, None, path))
-            elif nxt.state_id not in done:
-                heapq.heappush(heap, (cost - math.log(p), tie, nxt, path + [nxt.output]))
-            tie += 1
-    return None
+        for q, w in preds.get(s.state_id, []):
+            if q.state_id not in done and d + w < dist.get(q.state_id, math.inf):
+                dist[q.state_id], nxt[q.state_id] = d + w, s
+                heapq.heappush(heap, (d + w, tie, q))
+                tie += 1
+    model._best_next = nxt
+    return nxt
+
+
+def most_probable_suffix(model, state):
+    """Symbols of the most probable complete continuation from `state` (END excluded),
+    or None if END cannot be reached."""
+    best = _best_next(model)
+    if state.state_id not in best:
+        return None
+    path = []
+    while (state := best[state.state_id]) is not None:
+        path.append(state.output)
+    return path
 
 
 def predict(model, prefix_buckets, max_events):
@@ -101,7 +128,7 @@ def predict(model, prefix_buckets, max_events):
         return [], [], True
 
     acts, bits = [], []
-    for symbol in most_probable_suffix(state) or []:
+    for symbol in most_probable_suffix(model, state) or []:
         bucket = list(unsym(symbol))[: max_events - len(acts)]
         acts += bucket
         bits += [True] + [False] * (len(bucket) - 1)
