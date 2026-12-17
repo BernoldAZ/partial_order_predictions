@@ -79,7 +79,8 @@ def load_checkpoint(model, path_to_checkpoint, train_or_eval, lr):
     return model, optimizer, final_epoch_trained, final_loss
 
 
-def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True):
+def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True,
+               eval_split='test', hparams=None):
     """Training and automatically evaluating SuTraN
     with the parameters used in the SuTraN paper.
 
@@ -93,6 +94,14 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
     run_id : int
         Run identifier used to set the random seed, ensuring each
         repetition trains with a different initialization. (default: 1)
+    eval_split : {'test', 'val'}
+        Set on which the final inference runs. 'test' (default) runs the
+        full test-set evaluation. 'val' only writes the validation-set
+        predictions to VAL_SET_RESULTS/ and returns.
+    hparams : dict or None
+        Hyperparameter overrides used by tune_baselines.py (keys: d_model,
+        num_layers (encoder = decoder layers), num_heads, dropout, lr,
+        batch_size, num_epochs). Default None: the values below.
     """
     def load_dict(path_name):
         with open(path_name, 'rb') as file:
@@ -148,10 +157,14 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
     num_categoricals_pref, num_categoricals_suf = len(cat_cols_dict['prefix_df']), len(cat_cols_dict['suffix_df'])
 
     # Fixed variables 
-    d_model = 32 
-    num_prefix_encoder_layers = 4
-    num_decoder_layers = 4
-    num_heads = 8 
+    # Tunable hyperparameters (tune_baselines.py); `hparams` overrides these defaults
+    hp = dict(hparams or {})
+    _unknown = set(hp) - {'d_model', 'num_layers', 'num_heads', 'dropout', 'lr', 'batch_size', 'num_epochs'}
+    assert not _unknown, f"unknown hparams: {_unknown}"
+    d_model = hp.get('d_model', 32)
+    num_prefix_encoder_layers = hp.get('num_layers', 4)
+    num_decoder_layers = hp.get('num_layers', 4)
+    num_heads = hp.get('num_heads', 8)
     d_ff = 4*d_model 
     prefix_embedding = False
     layernorm_embeds = True
@@ -165,8 +178,8 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
     log_transformed = False
     num_target_tens = 3
 
-    dropout = 0.2
-    batch_size = 128
+    dropout = hp.get('dropout', 0.2)
+    batch_size = hp.get('batch_size', 128)
 
 
     # specifying path results and callbacks 
@@ -236,7 +249,7 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
 
     # Initializing optimizer and learning rate scheduler 
     decay_factor = 0.96
-    lr = 0.0002
+    lr = hp.get('lr', 0.0002)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0001)
     # lr_scheduler = torch.optim.lr_scheduler.ExponentialLR(optimizer=optimizer, gamma=decay_factor)
     lr_scheduler = torch.optim.lr_scheduler.ExponentialLR(optimizer=optimizer, gamma=decay_factor)
@@ -245,7 +258,7 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
     # Training procedure 
     from SuTraN.train_procedure import train_model
     start_epoch = 0
-    num_epochs = 200 
+    num_epochs = hp.get('num_epochs', 200)
     num_classes = num_activities 
     batch_interval = 800
     if do_train:
@@ -332,12 +345,12 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
     from SuTraN.inference_procedure import inference_loop
 
     # Initializing directory for final test set results 
-    results_path = os.path.join(backup_path, "TEST_SET_RESULTS")
+    results_path = os.path.join(backup_path, "TEST_SET_RESULTS" if eval_split == 'test' else "VAL_SET_RESULTS")
     os.makedirs(results_path, exist_ok=True)
 
     _test_start = time.time()
     inf_results, inference_time, evaluation_time = inference_loop(model,
-                                 test_dataset,
+                                 test_dataset if eval_split == 'test' else val_dataset,
                                  remaining_runtime_head,
                                  outcome_bool,
                                  num_categoricals_pref,
@@ -350,6 +363,10 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
                                  do_eval=do_eval,
                                  return_timing=True)
     testing_time = time.time() - _test_start
+
+    if eval_split == 'val':
+        print("Validation-set predictions written to {}".format(results_path))
+        return
 
     if not do_eval:
         with open(os.path.join(results_path, 'inference_time.pkl'), 'wb') as _f:

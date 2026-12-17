@@ -87,7 +87,8 @@ def train_eval(log_name,
                do_train=True,
                do_eval=True,
                eval_split='test',
-               test_variant=None):
+               test_variant=None,
+               hparams=None):
     """Training and automatically evaluating the ED-LSTM benchmark
     model with the parameters used in the SuTraN paper.
 
@@ -119,6 +120,10 @@ def train_eval(log_name,
         (create_perturbed_test_data.py: tied prefix events reordered, labels
         identical) and the results go to TEST_SET_RESULTS_<variant>/.
         Default None: the normal test set.
+    hparams : dict or None
+        Hyperparameter overrides used by tune_baselines.py (keys: d_model,
+        n_layers, dropout, lr, batch_size, num_epochs). Default None: the
+        values below.
     """
 
     def load_dict(path_name):
@@ -175,8 +180,13 @@ def train_eval(log_name,
     num_categoricals_pref, num_categoricals_suf = len(cat_cols_dict['prefix_df']), len(cat_cols_dict['suffix_df'])
 
 
-    dropout = 0.2
-    batch_size = 128
+    # Tunable hyperparameters (tune_baselines.py); `hparams` overrides these defaults
+    hp = dict(hparams or {})
+    _unknown = set(hp) - {'d_model', 'n_layers', 'dropout', 'lr', 'batch_size', 'num_epochs'}
+    assert not _unknown, f"unknown hparams: {_unknown}"
+    dropout = hp.get('dropout', 0.2)
+    batch_size = hp.get('batch_size', 128)
+    n_layers = hp.get('n_layers', 4)
 
 
     # specifying path results and callbacks 
@@ -262,11 +272,11 @@ def train_eval(log_name,
     # Import Benchmark model 
     from LSTM_seq2seq.enc_dec_lstm import EncDecLSTM_no_context
 
-    d_model = 64
+    d_model = hp.get('d_model', 64)
     model = EncDecLSTM_no_context(num_activities=num_activities, 
                         d_model=d_model, 
-                        n_layers=4,
-                        dropout=0.2)
+                        n_layers=n_layers,
+                        dropout=dropout)
 
 
     # Assign to GPU 
@@ -274,7 +284,7 @@ def train_eval(log_name,
 
     # Initializing optimizer and learning rate scheduler 
     decay_factor = 0.96
-    lr = 0.0002
+    lr = hp.get('lr', 0.0002)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0001)
     lr_scheduler = torch.optim.lr_scheduler.ExponentialLR(optimizer=optimizer, gamma=decay_factor)
 
@@ -282,7 +292,7 @@ def train_eval(log_name,
     # Training procedure 
     from LSTM_seq2seq.train_procedure import train_model
     start_epoch = 0
-    num_epochs = 200 
+    num_epochs = hp.get('num_epochs', 200)
     num_classes = num_activities 
     batch_interval = 800
 
@@ -317,8 +327,8 @@ def train_eval(log_name,
         # Re-initializing new model after training to load best callback
         model = EncDecLSTM_no_context(num_activities=num_activities,
                             d_model=d_model,
-                            n_layers=4,
-                            dropout=0.2)
+                            n_layers=n_layers,
+                            dropout=dropout)
 
         # Assign to GPU
         model.to(device)

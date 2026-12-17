@@ -86,7 +86,8 @@ def train_eval(log_name,
                do_train=True,
                do_eval=True,
                eval_split='test',
-               test_variant=None):
+               test_variant=None,
+               hparams=None):
     """Training and automatically evaluating the SEP-LSTM benchmark
     model with the parameters used in the SuTraN paper.
 
@@ -119,6 +120,10 @@ def train_eval(log_name,
         (create_perturbed_test_data.py: tied prefix events reordered, labels
         identical) and the results go to TEST_SET_RESULTS_<variant>/.
         Default None: the normal test set.
+    hparams : dict or None
+        Hyperparameter overrides used by tune_baselines.py (keys: d_model,
+        num_shared_layers, num_specialized_layers, dropout, lr, batch_size,
+        num_epochs). Default None: the values below.
     """
     def load_dict(path_name):
         with open(path_name, 'rb') as file:
@@ -174,8 +179,16 @@ def train_eval(log_name,
     num_categoricals_pref, num_categoricals_suf = len(cat_cols_dict['prefix_df']), len(cat_cols_dict['suffix_df'])
 
 
-    dropout = 0.2
-    batch_size = 128
+    # Tunable hyperparameters (tune_baselines.py); `hparams` overrides these defaults
+    hp = dict(hparams or {})
+    _unknown = set(hp) - {'d_model', 'num_shared_layers', 'num_specialized_layers', 'dropout', 'lr',
+                          'batch_size', 'num_epochs'}
+    assert not _unknown, f"unknown hparams: {_unknown}"
+    d_model = hp.get('d_model', 100)
+    num_shared_layers = hp.get('num_shared_layers', 1)
+    num_specialized_layers = hp.get('num_specialized_layers', 1)
+    dropout = hp.get('dropout', 0.2)
+    batch_size = hp.get('batch_size', 128)
 
 
     # specifying path results and callbacks 
@@ -256,11 +269,11 @@ def train_eval(log_name,
     # Import Benchmark model 
     from OneStepAheadBenchmarks.models import SEP_Benchmarks_time
 
-    model = SEP_Benchmarks_time(d_model=100,
+    model = SEP_Benchmarks_time(d_model=d_model,
                                 num_activities=num_activities, 
-                                dropout=0.2, 
-                                num_shared_layers=1, 
-                                num_specialized_layers=1)
+                                dropout=dropout, 
+                                num_shared_layers=num_shared_layers, 
+                                num_specialized_layers=num_specialized_layers)
 
 
 
@@ -268,7 +281,7 @@ def train_eval(log_name,
     model.to(device)
 
     # Initializing optimizer and learning rate scheduler 
-    lr = 0.002
+    lr = hp.get('lr', 0.002)
 
     # Optimizer and scheduler used by benchmark
     optimizer = torch.optim.NAdam(model.parameters(), lr=lr)
@@ -279,7 +292,7 @@ def train_eval(log_name,
     
     # Training procedure 
     start_epoch = 0
-    num_epochs = 500 
+    num_epochs = hp.get('num_epochs', 500)
     num_classes = num_activities 
     batch_interval = 1600
 
@@ -297,7 +310,7 @@ def train_eval(log_name,
                     batch_interval=1600,
                     path_name=backup_path,
                     mean_std_ttne=mean_std_ttne,
-                    batch_size=128,
+                    batch_size=batch_size,
                     lr_scheduler_present=True,
                     lstm_scheduler=True,
                     lr_scheduler=lr_scheduler)
@@ -305,11 +318,11 @@ def train_eval(log_name,
 
 
         # Re-initializing new model after training to load best callback
-        model = SEP_Benchmarks_time(d_model=100,
+        model = SEP_Benchmarks_time(d_model=d_model,
                                     num_activities=num_activities,
-                                    dropout=0.2,
-                                    num_shared_layers=1,
-                                    num_specialized_layers=1)
+                                    dropout=dropout,
+                                    num_shared_layers=num_shared_layers,
+                                    num_specialized_layers=num_specialized_layers)
         # Assign to GPU
         model.to(device)
 

@@ -11,6 +11,8 @@ Writes <results_dir>/TEST_SET_RESULTS/:
     automaton_stats.pkl     #states, #transitions, #bucket symbols, unseen-symbol share, fallback rate
 The automaton is not saved (AALpy cannot pickle a Markov chain); learning is
 deterministic and takes seconds, so it is always learned again.
+With eval_split='val' only <results_dir>/VAL_SET_RESULTS/ is written: the validation
+predictions (suffix_acts_decoded.pt, suffix_nb_decoded.pt); used by tune_baselines.py.
 """
 
 import os
@@ -28,13 +30,20 @@ from prediction_instability import dl_similarity
 GES_WORKERS = 4  # processes for the per-sample exact GES (one CBC ILP each)
 
 
-def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True):
+def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True,
+               eval_split='test', hparams=None):
     """Learn the automaton on the train cases of `log_name` and evaluate it on its test set.
 
     Parameters as in the other TRAIN_EVAL scripts. run_id only names the result
     directory: the learner is deterministic. do_train is accepted for the runner;
     the automaton is learned in any case.
+    eval_split='val': write the validation predictions and return (no test prediction).
+    hparams: overrides used by tune_baselines.py (key: eps, the ALERGIA merge parameter);
+    default None = eps 0.05.
     """
+    hp = dict(hparams or {})
+    _unknown = set(hp) - {'eps'}
+    assert not _unknown, f"unknown hparams: {_unknown}"
     log_dir = os.path.join('results_per_log', log_name)
     backup_path = results_dir or os.path.join(log_dir, f"PDFA_BUCKET_results_run{run_id}")
     os.makedirs(backup_path, exist_ok=True)
@@ -43,8 +52,24 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
     train = train_cases(log_dir, meta)
     train_symbols = {b for case in train for b in case}
     start = time.time()
-    model = learn(train)
+    model = learn(train, eps=hp.get('eps', 0.05))
     training_time = time.time() - start
+
+    if eval_split == 'val':
+        val_path = os.path.join(backup_path, "VAL_SET_RESULTS")
+        os.makedirs(val_path, exist_ok=True)
+        val = test_samples(log_dir, meta, 'val')
+        W = torch.load(os.path.join(log_dir, 'val_tensordataset.pt'), weights_only=True)[-1].shape[1]
+        acts_t = torch.full((len(val), W), meta['end_tok'], dtype=torch.int64)
+        nb_t = torch.zeros((len(val), W), dtype=torch.float32)
+        for i, (prefix, _, _) in enumerate(val):
+            acts, bits, _ = predict(model, prefix, W)
+            acts_t[i, :len(acts)] = torch.tensor(acts, dtype=torch.int64)
+            nb_t[i, :len(bits)] = torch.tensor(bits, dtype=torch.float32)
+        torch.save(acts_t, os.path.join(val_path, 'suffix_acts_decoded.pt'))
+        torch.save(nb_t, os.path.join(val_path, 'suffix_nb_decoded.pt'))
+        print(f"Validation-set predictions written to {val_path}")
+        return
 
     results_path = os.path.join(backup_path, "TEST_SET_RESULTS")
     os.makedirs(results_path, exist_ok=True)

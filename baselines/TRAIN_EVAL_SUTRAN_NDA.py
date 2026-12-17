@@ -86,7 +86,8 @@ def train_eval(log_name,
                do_train=True,
                do_eval=True,
                eval_split='test',
-               test_variant=None):
+               test_variant=None,
+               hparams=None):
     """Training and automatically evaluating the NDA version of SuTraN
     with the parameters used in the SuTraN paper.
 
@@ -118,6 +119,10 @@ def train_eval(log_name,
         (create_perturbed_test_data.py: tied prefix events reordered, labels
         identical) and the results go to TEST_SET_RESULTS_<variant>/.
         Default None: the normal test set.
+    hparams : dict or None
+        Hyperparameter overrides used by tune_baselines.py (keys: d_model,
+        num_layers (encoder = decoder layers), num_heads, dropout, lr,
+        batch_size, num_epochs). Default None: the values below.
     """
     def load_dict(path_name):
         with open(path_name, 'rb') as file:
@@ -173,10 +178,14 @@ def train_eval(log_name,
     num_categoricals_pref, num_categoricals_suf = len(cat_cols_dict['prefix_df']), len(cat_cols_dict['suffix_df'])
 
     # Fixed variables 
-    d_model = 32 
-    num_prefix_encoder_layers = 4
-    num_decoder_layers = 4
-    num_heads = 8 
+    # Tunable hyperparameters (tune_baselines.py); `hparams` overrides these defaults
+    hp = dict(hparams or {})
+    _unknown = set(hp) - {'d_model', 'num_layers', 'num_heads', 'dropout', 'lr', 'batch_size', 'num_epochs'}
+    assert not _unknown, f"unknown hparams: {_unknown}"
+    d_model = hp.get('d_model', 32)
+    num_prefix_encoder_layers = hp.get('num_layers', 4)
+    num_decoder_layers = hp.get('num_layers', 4)
+    num_heads = hp.get('num_heads', 8)
     d_ff = 4*d_model 
     prefix_embedding = False
     layernorm_embeds = True
@@ -190,8 +199,8 @@ def train_eval(log_name,
     log_transformed = False
     num_target_tens = 3
 
-    dropout = 0.2
-    batch_size = 128
+    dropout = hp.get('dropout', 0.2)
+    batch_size = hp.get('batch_size', 128)
 
 
     # specifying path results and callbacks 
@@ -271,7 +280,7 @@ def train_eval(log_name,
 
     # Initializing optimizer and learning rate scheduler 
     decay_factor = 0.96
-    lr = 0.0002
+    lr = hp.get('lr', 0.0002)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0001)
     # lr_scheduler = torch.optim.lr_scheduler.ExponentialLR(optimizer=optimizer, gamma=decay_factor)
     lr_scheduler = torch.optim.lr_scheduler.ExponentialLR(optimizer=optimizer, gamma=decay_factor)
@@ -280,7 +289,7 @@ def train_eval(log_name,
     # Training procedure 
     from SuTraN.train_procedure import train_model
     start_epoch = 0
-    num_epochs = 200 
+    num_epochs = hp.get('num_epochs', 200)
     num_classes = num_activities 
     batch_interval = 800
     if do_train:

@@ -21,6 +21,8 @@ spec/SPEC-sets2sets.md):
 Writes <results_dir>/trained_model.pt (selected encoder + decoder) and
 <results_dir>/TEST_SET_RESULTS/ with suffix_acts_decoded.pt, suffix_nb_decoded.pt,
 dam_lev_similarity.pt, ges_per_sample.pt, bo_per_sample.pt, averaged_results.pkl, tau.pkl.
+With eval_split='val' only <results_dir>/VAL_SET_RESULTS/ is written: tau.pkl and the validation
+predictions at tau (suffix_acts_decoded.pt, suffix_nb_decoded.pt); used by tune_baselines.py.
 """
 
 import os
@@ -79,8 +81,20 @@ def _mean_bos(preds, truth):
                           for (p_a, p_b), (t_a, t_b) in zip(preds, truth)]))
 
 
-def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True):
-    """Train Sets2Sets on `log_name` (seed = run_id) and evaluate it on the test set."""
+def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True,
+               eval_split='test', hparams=None):
+    """Train Sets2Sets on `log_name` (seed = run_id) and evaluate it on the test set.
+
+    eval_split='val': choose tau, write the validation predictions and return (no test prediction).
+    hparams: overrides used by tune_baselines.py (keys: hidden_size, learning_rate, batch_size);
+    default None = the authors' values (hidden_size, learning_rate) and BATCH_SIZE.
+    """
+    hp = dict(hparams or {})
+    _unknown = set(hp) - {'hidden_size', 'learning_rate', 'batch_size'}
+    assert not _unknown, f"unknown hparams: {_unknown}"
+    hidden_size = hp.get('hidden_size', S2S.hidden_size)
+    learning_rate = hp.get('learning_rate', S2S.learning_rate)
+    batch_size = hp.get('batch_size', BATCH_SIZE)
     log_dir = os.path.join('results_per_log', log_name)
     backup_path = os.path.abspath(results_dir or os.path.join(log_dir, f"SETS2SETS_results_run{run_id}"))
     os.makedirs(backup_path, exist_ok=True)
@@ -114,16 +128,17 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
         freq = (S2S.get_codes_frequency_no_vector(data_chunk[0], output_size, keys['train'])
                 + S2S.get_codes_frequency_no_vector(data_chunk[1], output_size, keys['train']))
         weights = np.where(freq > 0, freq.max() / np.maximum(freq, 1), 0.0)
-        encoder = S2S.EncoderRNN_new(output_size, S2S.hidden_size, S2S.num_layers).to(device)
+        encoder = S2S.EncoderRNN_new(output_size, hidden_size, S2S.num_layers).to(device)
         # attention over W slots (all baselines pad to the window size; their code: MAX_LENGTH = 1000)
-        decoder = S2S.AttnDecoderRNN_new(S2S.hidden_size, output_size, S2S.num_layers, dropout_p=0.1,
+        decoder = S2S.AttnDecoderRNN_new(hidden_size, output_size, S2S.num_layers, dropout_p=0.1,
                                          max_length=W).to(device)
         split = {sp: ([data_chunk[0][k][1:-1] for k in keys[sp]], [data_chunk[1][k][1:-1] for k in keys[sp]])
                  for sp in ('train', 'val')}
         start = time.time()
-        print(f"Batched training on {device}, batch size {BATCH_SIZE}")
+        print(f"Batched training on {device}, batch size {batch_size}")
         best_epoch, val_losses = batched.train(encoder, decoder, split['train'], split['val'], weights,
-                                               output_size, device, S2S.num_iter, BATCH_SIZE, W)
+                                               output_size, device, S2S.num_iter, batch_size, W,
+                                               lr=learning_rate)
         training_time = time.time() - start
         torch.save({'encoder': encoder.cpu(), 'decoder': decoder.cpu(), 'best_epoch': best_epoch,
                     'val_losses': val_losses}, model_path)
@@ -136,7 +151,7 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
     decoder.eval()
 
     # ── tau on the validation set, before any test prediction ──────────────
-    results_path = os.path.join(backup_path, "TEST_SET_RESULTS")
+    results_path = os.path.join(backup_path, "TEST_SET_RESULTS" if eval_split == 'test' else "VAL_SET_RESULTS")
     os.makedirs(results_path, exist_ok=True)
     val_truth = _truth(samples, 'val')
     tau_bos = {tau: _mean_bos(_predict(encoder, decoder, data_chunk, keys['val'], ctx, tau), val_truth)
@@ -145,6 +160,18 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
     with open(os.path.join(results_path, 'tau.pkl'), 'wb') as f:
         pickle.dump({'tau': tau, 'val_bos_per_tau': tau_bos}, f)
     print(f"tau = {tau} (validation BOS {tau_bos[tau]:.4f})")
+
+    if eval_split == 'val':
+        preds = _predict(encoder, decoder, data_chunk, keys['val'], ctx, tau)
+        acts_t = torch.full((len(preds), W), meta['end_tok'], dtype=torch.int64)
+        nb_t = torch.zeros((len(preds), W), dtype=torch.float32)
+        for i, (acts, bits) in enumerate(preds):
+            acts_t[i, :len(acts)] = torch.tensor(acts, dtype=torch.int64)
+            nb_t[i, :len(bits)] = torch.tensor(bits, dtype=torch.float32)
+        torch.save(acts_t, os.path.join(results_path, 'suffix_acts_decoded.pt'))
+        torch.save(nb_t, os.path.join(results_path, 'suffix_nb_decoded.pt'))
+        print(f"Validation-set predictions written to {results_path}")
+        return
 
     # ── test ────────────────────────────────────────────────────────────────
     start = time.time()

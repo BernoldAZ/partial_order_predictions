@@ -107,9 +107,9 @@ def sample_losses(encoder, decoder, histories, futures, weights, n_items, device
     return loss, fut_len.to(device), torch.stack(outputs, 1)
 
 
-def make_optimizers(encoder, decoder):
-    """Adam with their settings (optimizer_option = 2)."""
-    kw = dict(lr=S2S.learning_rate, betas=(0.9, 0.98), eps=1e-11, weight_decay=0)
+def make_optimizers(encoder, decoder, lr=S2S.learning_rate):
+    """Adam with their settings (optimizer_option = 2); lr overridable for tuning."""
+    kw = dict(lr=lr, betas=(0.9, 0.98), eps=1e-11, weight_decay=0)
     return torch.optim.Adam(encoder.parameters(), **kw), torch.optim.Adam(decoder.parameters(), **kw)
 
 
@@ -135,7 +135,8 @@ def eval_losses(encoder, decoder, histories, futures, weights, n_items, device, 
     return out
 
 
-def train(encoder, decoder, train_data, val_data, weights, n_items, device, n_epochs, batch_size, max_steps):
+def train(encoder, decoder, train_data, val_data, weights, n_items, device, n_epochs, batch_size, max_steps,
+          lr=S2S.learning_rate):
     """Batched training; keeps the epoch with the lowest validation loss (their loss).
 
     train_data / val_data: (histories, futures), lists of lists of item-index sets
@@ -144,7 +145,7 @@ def train(encoder, decoder, train_data, val_data, weights, n_items, device, n_ep
     """
     check_config()
     weights = torch.as_tensor(np.asarray(weights), dtype=torch.float32, device=device)
-    optimizers = make_optimizers(encoder, decoder)
+    optimizers = make_optimizers(encoder, decoder, lr)
     hist, fut = train_data
     best, val_losses = None, []
     for epoch in range(n_epochs):

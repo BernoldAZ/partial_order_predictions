@@ -32,7 +32,8 @@ from partial_order_metrics import ges_exact_compute_sample, bucket_order_similar
 GES_WORKERS = 4  # processes for the per-sample exact GES (one CBC ILP each)
 
 
-def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True):
+def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True,
+               eval_split='test', hparams=None):
     """Fit and evaluate the BEST baseline with the parameters used in the
     SuTraN paper.
 
@@ -45,6 +46,12 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
         files and tensor datasets are expected to be located in a
         subdirectory called ``log_name`` relative to the current working
         directory.
+    eval_split : {'test', 'val'}
+        'test' (default): full test-set evaluation. 'val': only write the
+        validation-set predictions to VAL_SET_RESULTS/ and return.
+    hparams : dict or None
+        Overrides used by tune_baselines.py (key: max_context_length).
+        Default None: max_context_length = 10.
 
     Notes
     -----
@@ -55,6 +62,10 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
     processes timestamps, so the TTNE / RRT statistics are read directly from
     ``train_means_dict['timeLabel_df']`` at fixed indices 0 (TTNE) and 1 (RRT).
     """
+
+    hp = dict(hparams or {})
+    _unknown = set(hp) - {'max_context_length'}
+    assert not _unknown, f"unknown hparams: {_unknown}"
 
     # -----------------------------------------------------------------------
     # Helper
@@ -124,7 +135,7 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
 
         best_model = BESTModel(
             num_activities=num_activities,
-            max_context_length=10
+            max_context_length=hp.get('max_context_length', 10)
         )
 
         print("Fitting BEST model on training data ...")
@@ -154,13 +165,13 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
     # -----------------------------------------------------------------------
     from BEST.inference_procedure_best import inference_loop
 
-    results_path = os.path.join(backup_path, "TEST_SET_RESULTS")
+    results_path = os.path.join(backup_path, "TEST_SET_RESULTS" if eval_split == 'test' else "VAL_SET_RESULTS")
     os.makedirs(results_path, exist_ok=True)
 
     _test_start = time.time()
     inf_results, inference_time, evaluation_time = inference_loop(
         best_model=best_model,
-        inference_dataset=test_dataset,
+        inference_dataset=test_dataset if eval_split == 'test' else val_dataset,
         num_categoricals_pref=num_categoricals_pref,
         mean_std_ttne=mean_std_ttne,
         mean_std_rrt=mean_std_rrt,
@@ -170,6 +181,10 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
         return_timing=True
     )
     testing_time = time.time() - _test_start
+
+    if eval_split == 'val':
+        print("Validation-set predictions written to {}".format(results_path))
+        return
 
     if not do_eval:
         with open(os.path.join(results_path, 'inference_time.pkl'), 'wb') as _f:
