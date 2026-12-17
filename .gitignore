@@ -12,6 +12,9 @@ all_event_logs/
 baselines/results_per_log/
 approach_suffix_v2/results_per_log/
 
+# Latex documents
+latex/
+
 # Revision planning documents (IJCAI resubmission)
 REVISION_PLAN.md
 spec/
