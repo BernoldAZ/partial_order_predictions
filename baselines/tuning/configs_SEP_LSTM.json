@@ -1,0 +1,369 @@
+{
+ "model": "SEP_LSTM",
+ "sampler_seed": 0,
+ "grid_size": 432,
+ "tuning_epochs": 50,
+ "search_space": {
+  "d_model": [
+   50,
+   100,
+   200
+  ],
+  "num_shared_layers": [
+   1,
+   2
+  ],
+  "num_specialized_layers": [
+   1,
+   2
+  ],
+  "dropout": [
+   0.1,
+   0.2,
+   0.3
+  ],
+  "lr": [
+   0.0005,
+   0.001,
+   0.002,
+   0.005
+  ],
+  "batch_size": [
+   64,
+   128,
+   256
+  ]
+ },
+ "configs": [
+  {
+   "id": 0,
+   "hparams": {
+    "d_model": 100,
+    "num_shared_layers": 1,
+    "num_specialized_layers": 1,
+    "dropout": 0.2,
+    "lr": 0.002,
+    "batch_size": 128
+   }
+  },
+  {
+   "id": 1,
+   "hparams": {
+    "d_model": 100,
+    "num_shared_layers": 1,
+    "num_specialized_layers": 2,
+    "dropout": 0.2,
+    "lr": 0.002,
+    "batch_size": 64
+   }
+  },
+  {
+   "id": 2,
+   "hparams": {
+    "d_model": 200,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 1,
+    "dropout": 0.3,
+    "lr": 0.001,
+    "batch_size": 256
+   }
+  },
+  {
+   "id": 3,
+   "hparams": {
+    "d_model": 100,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 1,
+    "dropout": 0.1,
+    "lr": 0.0005,
+    "batch_size": 64
+   }
+  },
+  {
+   "id": 4,
+   "hparams": {
+    "d_model": 50,
+    "num_shared_layers": 1,
+    "num_specialized_layers": 1,
+    "dropout": 0.2,
+    "lr": 0.002,
+    "batch_size": 256
+   }
+  },
+  {
+   "id": 5,
+   "hparams": {
+    "d_model": 50,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 2,
+    "dropout": 0.3,
+    "lr": 0.0005,
+    "batch_size": 64
+   }
+  },
+  {
+   "id": 6,
+   "hparams": {
+    "d_model": 100,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 2,
+    "dropout": 0.1,
+    "lr": 0.005,
+    "batch_size": 128
+   }
+  },
+  {
+   "id": 7,
+   "hparams": {
+    "d_model": 100,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 1,
+    "dropout": 0.3,
+    "lr": 0.005,
+    "batch_size": 64
+   }
+  },
+  {
+   "id": 8,
+   "hparams": {
+    "d_model": 100,
+    "num_shared_layers": 1,
+    "num_specialized_layers": 2,
+    "dropout": 0.3,
+    "lr": 0.001,
+    "batch_size": 128
+   }
+  },
+  {
+   "id": 9,
+   "hparams": {
+    "d_model": 200,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 2,
+    "dropout": 0.1,
+    "lr": 0.002,
+    "batch_size": 64
+   }
+  },
+  {
+   "id": 10,
+   "hparams": {
+    "d_model": 200,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 2,
+    "dropout": 0.3,
+    "lr": 0.001,
+    "batch_size": 256
+   }
+  },
+  {
+   "id": 11,
+   "hparams": {
+    "d_model": 100,
+    "num_shared_layers": 1,
+    "num_specialized_layers": 1,
+    "dropout": 0.1,
+    "lr": 0.005,
+    "batch_size": 256
+   }
+  },
+  {
+   "id": 12,
+   "hparams": {
+    "d_model": 100,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 1,
+    "dropout": 0.3,
+    "lr": 0.001,
+    "batch_size": 256
+   }
+  },
+  {
+   "id": 13,
+   "hparams": {
+    "d_model": 100,
+    "num_shared_layers": 1,
+    "num_specialized_layers": 2,
+    "dropout": 0.1,
+    "lr": 0.001,
+    "batch_size": 128
+   }
+  },
+  {
+   "id": 14,
+   "hparams": {
+    "d_model": 200,
+    "num_shared_layers": 1,
+    "num_specialized_layers": 1,
+    "dropout": 0.1,
+    "lr": 0.005,
+    "batch_size": 256
+   }
+  },
+  {
+   "id": 15,
+   "hparams": {
+    "d_model": 50,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 2,
+    "dropout": 0.1,
+    "lr": 0.001,
+    "batch_size": 64
+   }
+  },
+  {
+   "id": 16,
+   "hparams": {
+    "d_model": 100,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 2,
+    "dropout": 0.1,
+    "lr": 0.002,
+    "batch_size": 128
+   }
+  },
+  {
+   "id": 17,
+   "hparams": {
+    "d_model": 50,
+    "num_shared_layers": 1,
+    "num_specialized_layers": 2,
+    "dropout": 0.3,
+    "lr": 0.005,
+    "batch_size": 256
+   }
+  },
+  {
+   "id": 18,
+   "hparams": {
+    "d_model": 100,
+    "num_shared_layers": 1,
+    "num_specialized_layers": 1,
+    "dropout": 0.1,
+    "lr": 0.0005,
+    "batch_size": 64
+   }
+  },
+  {
+   "id": 19,
+   "hparams": {
+    "d_model": 200,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 1,
+    "dropout": 0.3,
+    "lr": 0.001,
+    "batch_size": 64
+   }
+  },
+  {
+   "id": 20,
+   "hparams": {
+    "d_model": 50,
+    "num_shared_layers": 1,
+    "num_specialized_layers": 2,
+    "dropout": 0.2,
+    "lr": 0.0005,
+    "batch_size": 64
+   }
+  },
+  {
+   "id": 21,
+   "hparams": {
+    "d_model": 200,
+    "num_shared_layers": 1,
+    "num_specialized_layers": 1,
+    "dropout": 0.3,
+    "lr": 0.001,
+    "batch_size": 256
+   }
+  },
+  {
+   "id": 22,
+   "hparams": {
+    "d_model": 200,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 2,
+    "dropout": 0.2,
+    "lr": 0.0005,
+    "batch_size": 256
+   }
+  },
+  {
+   "id": 23,
+   "hparams": {
+    "d_model": 50,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 2,
+    "dropout": 0.2,
+    "lr": 0.002,
+    "batch_size": 256
+   }
+  },
+  {
+   "id": 24,
+   "hparams": {
+    "d_model": 100,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 2,
+    "dropout": 0.2,
+    "lr": 0.005,
+    "batch_size": 64
+   }
+  },
+  {
+   "id": 25,
+   "hparams": {
+    "d_model": 200,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 1,
+    "dropout": 0.1,
+    "lr": 0.0005,
+    "batch_size": 256
+   }
+  },
+  {
+   "id": 26,
+   "hparams": {
+    "d_model": 200,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 2,
+    "dropout": 0.2,
+    "lr": 0.002,
+    "batch_size": 128
+   }
+  },
+  {
+   "id": 27,
+   "hparams": {
+    "d_model": 200,
+    "num_shared_layers": 1,
+    "num_specialized_layers": 1,
+    "dropout": 0.2,
+    "lr": 0.005,
+    "batch_size": 64
+   }
+  },
+  {
+   "id": 28,
+   "hparams": {
+    "d_model": 50,
+    "num_shared_layers": 2,
+    "num_specialized_layers": 1,
+    "dropout": 0.1,
+    "lr": 0.001,
+    "batch_size": 64
+   }
+  },
+  {
+   "id": 29,
+   "hparams": {
+    "d_model": 100,
+    "num_shared_layers": 1,
+    "num_specialized_layers": 1,
+    "dropout": 0.2,
+    "lr": 0.0005,
+    "batch_size": 256
+   }
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "model": "BEST",
+ "sampler_seed": 0,
+ "grid_size": 7,
+ "tuning_epochs": null,
+ "search_space": {
+  "max_context_length": [
+   2,
+   3,
+   5,
+   7,
+   10,
+   15,
+   20
+  ]
+ },
+ "configs": [
+  {
+   "id": 0,
+   "hparams": {
+    "max_context_length": 10
+   }
+  },
+  {
+   "id": 1,
+   "hparams": {
+    "max_context_length": 7
+   }
+  },
+  {
+   "id": 2,
+   "hparams": {
+    "max_context_length": 20
+   }
+  },
+  {
+   "id": 3,
+   "hparams": {
+    "max_context_length": 2
+   }
+  },
+  {
+   "id": 4,
+   "hparams": {
+    "max_context_length": 3
+   }
+  },
+  {
+   "id": 5,
+   "hparams": {
+    "max_context_length": 5
+   }
+  },
+  {
+   "id": 6,
+   "hparams": {
+    "max_context_length": 15
+   }
+  }
+ ]
+}

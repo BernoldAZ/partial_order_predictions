@@ -24,3 +24,188 @@
 [2026-10-14 21:58:56] RUNNING | model=SuTraN_DA | log=BPIC15_2
 [2026-10-15 04:20:58] DONE | model=SuTraN_DA | log=BPIC15_2
 [2026-10-15 05:10:55] DONE | model=SuTraN_DA | log=BPIC15_1
+[2026-12-16 11:15:05] RUNNING | model=SuTraN_NDA | log=BPIC15_1
+[2026-12-16 11:15:05] RUNNING | model=ED_LSTM | log=BPIC15_1
+[2026-12-16 11:15:05] RUNNING | model=SuTraN_NDA | log=BPIC15_2
+[2026-12-16 11:15:05] RUNNING | model=SEP_LSTM | log=BPIC15_1
+[2026-12-16 11:15:05] RUNNING | model=SEP_LSTM | log=BPIC15_2
+[2026-12-16 11:15:05] RUNNING | model=ED_LSTM | log=BPIC15_2
+[2026-12-16 11:15:05] RUNNING | model=SuTraN_NDA | log=BPIC15_3
+[2026-12-16 11:15:05] RUNNING | model=ED_LSTM | log=BPIC15_3
+[2026-12-16 11:26:19] DONE | model=SEP_LSTM | log=BPIC15_2
+[2026-12-16 11:33:37] RUNNING | model=SEP_LSTM | log=BPIC15_3
+[2026-12-16 11:35:46] DONE | model=ED_LSTM | log=BPIC15_2
+[2026-12-16 11:35:46] RUNNING | model=SuTraN_NDA | log=BPIC15_4
+[2026-12-16 11:38:48] DONE | model=SEP_LSTM | log=BPIC15_1
+[2026-12-16 11:38:48] RUNNING | model=ED_LSTM | log=BPIC15_4
+[2026-12-16 11:53:08] DONE | model=SEP_LSTM | log=BPIC15_3
+[2026-12-16 11:53:08] RUNNING | model=SEP_LSTM | log=BPIC15_4
+[2026-12-16 12:08:23] DONE | model=ED_LSTM | log=BPIC15_1
+[2026-12-16 12:08:23] RUNNING | model=SuTraN_NDA | log=BPIC15_5
+[2026-12-16 12:08:56] DONE | model=SEP_LSTM | log=BPIC15_4
+[2026-12-16 12:08:56] RUNNING | model=ED_LSTM | log=BPIC15_5
+[2026-12-16 12:16:20] DONE | model=ED_LSTM | log=BPIC15_4
+[2026-12-16 12:16:20] RUNNING | model=SEP_LSTM | log=BPIC15_5
+[2026-12-16 12:20:35] DONE | model=ED_LSTM | log=BPIC15_3
+[2026-12-16 12:20:35] RUNNING | model=SuTraN_NDA | log=Sepsis
+[2026-12-16 12:26:59] DONE | model=ED_LSTM | log=BPIC15_5
+[2026-12-16 12:26:59] RUNNING | model=ED_LSTM | log=Sepsis
+[2026-12-16 12:33:49] DONE | model=SEP_LSTM | log=BPIC15_5
+[2026-12-16 12:33:49] RUNNING | model=SEP_LSTM | log=Sepsis
+[2026-12-16 12:39:24] DONE | model=SEP_LSTM | log=Sepsis
+[2026-12-16 12:39:24] RUNNING | model=SuTraN_NDA | log=BPI_Challenge_2012_A
+[2026-12-16 12:40:34] DONE | model=ED_LSTM | log=Sepsis
+[2026-12-16 12:40:34] RUNNING | model=ED_LSTM | log=BPI_Challenge_2012_A
+[2026-12-16 12:42:32] DONE | model=SuTraN_NDA | log=BPIC15_4
+[2026-12-16 12:42:32] RUNNING | model=SEP_LSTM | log=BPI_Challenge_2012_A
+[2026-12-16 13:03:08] DONE | model=SEP_LSTM | log=BPI_Challenge_2012_A
+[2026-12-16 13:03:08] RUNNING | model=SuTraN_NDA | log=BPI_Challenge_2012_O
+[2026-12-16 13:15:27] DONE | model=ED_LSTM | log=BPI_Challenge_2012_A
+[2026-12-16 13:15:27] RUNNING | model=ED_LSTM | log=BPI_Challenge_2012_O
+[2026-12-16 13:18:45] DONE | model=SuTraN_NDA | log=Sepsis
+[2026-12-16 13:18:45] RUNNING | model=SEP_LSTM | log=BPI_Challenge_2012_O
+[2026-12-16 13:22:49] DONE | model=SuTraN_NDA | log=BPI_Challenge_2012_A
+[2026-12-16 13:35:03] DONE | model=SEP_LSTM | log=BPI_Challenge_2012_O
+[2026-12-16 13:45:01] DONE | model=SuTraN_NDA | log=BPI_Challenge_2012_O
+[2026-12-16 13:54:12] DONE | model=ED_LSTM | log=BPI_Challenge_2012_O
+[2026-12-16 14:52:37] DONE | model=SuTraN_NDA | log=BPIC15_5
+[2026-12-16 16:30:29] DONE | model=SuTraN_NDA | log=BPIC15_1
+[2026-12-16 17:03:36] DONE | model=SuTraN_NDA | log=BPIC15_2
+[2026-12-16 17:33:09] DONE | model=SuTraN_NDA | log=BPIC15_3
+[2026-12-17 12:07:22] RUNNING | model=Sets2Sets | log=BPIC15_1
+[2026-12-17 12:07:22] RUNNING | model=PDFA_bucket | log=BPIC15_1
+[2026-12-17 12:07:22] RUNNING | model=PDFA_bucket | log=BPIC15_2
+[2026-12-17 12:07:22] RUNNING | model=Sets2Sets | log=BPIC15_2
+[2026-12-17 12:07:22] RUNNING | model=PDFA_bucket | log=BPIC15_3
+[2026-12-17 12:07:22] RUNNING | model=Sets2Sets | log=BPIC15_3
+[2026-12-17 12:07:22] RUNNING | model=PDFA_bucket | log=BPIC15_4
+[2026-12-17 12:07:22] RUNNING | model=Sets2Sets | log=BPIC15_4
+[2026-12-17 12:08:43] DONE | model=PDFA_bucket | log=BPIC15_4
+[2026-12-17 12:08:43] RUNNING | model=PDFA_bucket | log=BPIC15_5
+[2026-12-17 12:08:43] DONE | model=PDFA_bucket | log=BPIC15_1
+[2026-12-17 12:08:43] RUNNING | model=Sets2Sets | log=BPIC15_5
+[2026-12-17 12:09:45] DONE | model=PDFA_bucket | log=BPIC15_2
+[2026-12-17 12:09:45] RUNNING | model=PDFA_bucket | log=Sepsis
+[2026-12-17 12:13:21] DONE | model=PDFA_bucket | log=BPIC15_3
+[2026-12-17 12:13:21] RUNNING | model=Sets2Sets | log=Sepsis
+[2026-12-17 12:14:15] DONE | model=PDFA_bucket | log=BPIC15_5
+[2026-12-17 12:14:15] RUNNING | model=PDFA_bucket | log=BPI_Challenge_2012_A
+[2026-12-17 12:14:33] DONE | model=PDFA_bucket | log=BPI_Challenge_2012_A
+[2026-12-17 12:14:33] RUNNING | model=Sets2Sets | log=BPI_Challenge_2012_A
+[2026-12-17 12:46:52] ERROR | model=Sets2Sets | log=Sepsis
+    Traceback (most recent call last):
+      File "/app/run_all_suffix_baselines.py", line 319, in _train_one
+        _run_subprocess(_build_model_code(model, log_name, tss, run_id, dst,
+      File "/app/run_all_suffix_baselines.py", line 303, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code -2 (killed by signal 2)
+[2026-12-17 12:46:52] RUNNING | model=PDFA_bucket | log=BPI_Challenge_2012_O
+[2026-12-17 12:46:53] ERROR | model=Sets2Sets | log=BPIC15_4
+    Traceback (most recent call last):
+      File "/app/run_all_suffix_baselines.py", line 319, in _train_one
+        _run_subprocess(_build_model_code(model, log_name, tss, run_id, dst,
+      File "/app/run_all_suffix_baselines.py", line 303, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code -2 (killed by signal 2)
+[2026-12-17 12:46:53] RUNNING | model=Sets2Sets | log=BPI_Challenge_2012_O
+[2026-12-17 12:46:53] ERROR | model=Sets2Sets | log=BPI_Challenge_2012_A
+    Traceback (most recent call last):
+      File "/app/run_all_suffix_baselines.py", line 319, in _train_one
+        _run_subprocess(_build_model_code(model, log_name, tss, run_id, dst,
+      File "/app/run_all_suffix_baselines.py", line 303, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code -2 (killed by signal 2)
+[2026-12-17 12:46:53] ERROR | model=Sets2Sets | log=BPIC15_5
+    Traceback (most recent call last):
+      File "/app/run_all_suffix_baselines.py", line 319, in _train_one
+        _run_subprocess(_build_model_code(model, log_name, tss, run_id, dst,
+      File "/app/run_all_suffix_baselines.py", line 303, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code -2 (killed by signal 2)
+[2026-12-17 12:46:53] ERROR | model=Sets2Sets | log=BPIC15_1
+    Traceback (most recent call last):
+      File "/app/run_all_suffix_baselines.py", line 319, in _train_one
+        _run_subprocess(_build_model_code(model, log_name, tss, run_id, dst,
+      File "/app/run_all_suffix_baselines.py", line 303, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code -2 (killed by signal 2)
+[2026-12-17 12:46:53] ERROR | model=Sets2Sets | log=BPIC15_2
+    Traceback (most recent call last):
+      File "/app/run_all_suffix_baselines.py", line 319, in _train_one
+        _run_subprocess(_build_model_code(model, log_name, tss, run_id, dst,
+      File "/app/run_all_suffix_baselines.py", line 303, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code -2 (killed by signal 2)
+[2026-12-17 12:46:53] ERROR | model=Sets2Sets | log=BPIC15_3
+    Traceback (most recent call last):
+      File "/app/run_all_suffix_baselines.py", line 319, in _train_one
+        _run_subprocess(_build_model_code(model, log_name, tss, run_id, dst,
+      File "/app/run_all_suffix_baselines.py", line 303, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code -2 (killed by signal 2)
+[2026-12-17 12:46:53] ERROR | model=Sets2Sets | log=BPI_Challenge_2012_O
+    Traceback (most recent call last):
+      File "/app/run_all_suffix_baselines.py", line 319, in _train_one
+        _run_subprocess(_build_model_code(model, log_name, tss, run_id, dst,
+      File "/app/run_all_suffix_baselines.py", line 303, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code -2 (killed by signal 2)
+[2026-12-17 12:46:53] ERROR | model=PDFA_bucket | log=BPI_Challenge_2012_O
+    Traceback (most recent call last):
+      File "/app/run_all_suffix_baselines.py", line 319, in _train_one
+        _run_subprocess(_build_model_code(model, log_name, tss, run_id, dst,
+      File "/app/run_all_suffix_baselines.py", line 303, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code -2 (killed by signal 2)
+[2026-12-17 12:47:24] RUNNING | model=PDFA_bucket | log=Sepsis
+[2026-12-17 12:47:24] RUNNING | model=PDFA_bucket | log=BPI_Challenge_2012_O
+[2026-12-17 12:47:35] DONE | model=PDFA_bucket | log=BPI_Challenge_2012_O
+[2026-12-17 13:21:23] RUNNING | model=Sets2Sets | log=BPIC15_1
+[2026-12-17 13:21:23] RUNNING | model=Sets2Sets | log=BPIC15_2
+[2026-12-17 13:21:23] RUNNING | model=Sets2Sets | log=BPIC15_3
+[2026-12-17 13:21:23] RUNNING | model=Sets2Sets | log=BPIC15_4
+[2026-12-17 13:21:23] RUNNING | model=Sets2Sets | log=BPIC15_5
+[2026-12-17 13:21:23] RUNNING | model=Sets2Sets | log=Sepsis
+[2026-12-17 13:21:23] RUNNING | model=Sets2Sets | log=BPI_Challenge_2012_A
+[2026-12-17 13:21:23] RUNNING | model=Sets2Sets | log=BPI_Challenge_2012_O
+[2026-12-17 13:30:06] DONE | model=Sets2Sets | log=BPI_Challenge_2012_O
+[2026-12-17 13:32:49] RUNNING | model=PDFA_bucket | log=Sepsis
+[2026-12-17 13:32:54] DONE | model=PDFA_bucket | log=Sepsis
+[2026-12-17 13:34:03] RUNNING | model=PDFA_bucket | log=BPIC15_1
+[2026-12-17 13:34:03] RUNNING | model=PDFA_bucket | log=BPIC15_2
+[2026-12-17 13:34:03] RUNNING | model=PDFA_bucket | log=BPIC15_3
+[2026-12-17 13:34:03] RUNNING | model=PDFA_bucket | log=BPIC15_4
+[2026-12-17 13:34:03] RUNNING | model=PDFA_bucket | log=Sepsis
+[2026-12-17 13:34:03] RUNNING | model=PDFA_bucket | log=BPIC15_5
+[2026-12-17 13:34:03] RUNNING | model=PDFA_bucket | log=BPI_Challenge_2012_A
+[2026-12-17 13:34:03] RUNNING | model=PDFA_bucket | log=BPI_Challenge_2012_O
+[2026-12-17 13:34:09] DONE | model=PDFA_bucket | log=Sepsis
+[2026-12-17 13:34:15] DONE | model=PDFA_bucket | log=BPI_Challenge_2012_O
+[2026-12-17 13:34:22] DONE | model=PDFA_bucket | log=BPI_Challenge_2012_A
+[2026-12-17 13:34:50] DONE | model=PDFA_bucket | log=BPIC15_1
+[2026-12-17 13:35:00] DONE | model=PDFA_bucket | log=BPIC15_4
+[2026-12-17 13:35:24] DONE | model=PDFA_bucket | log=BPIC15_2
+[2026-12-17 13:37:02] DONE | model=Sets2Sets | log=BPI_Challenge_2012_A
+[2026-12-17 13:37:05] DONE | model=PDFA_bucket | log=BPIC15_3
+[2026-12-17 13:53:29] DONE | model=Sets2Sets | log=BPIC15_3
+[2026-12-17 13:58:57] DONE | model=PDFA_bucket | log=BPIC15_5
+[2026-12-17 14:12:35] DONE | model=Sets2Sets | log=BPIC15_1
+[2026-12-17 14:22:25] RUNNING | model=PDFA_bucket | log=BPIC15_2
+[2026-12-17 14:22:25] RUNNING | model=PDFA_bucket | log=BPIC15_1
+[2026-12-17 14:22:25] RUNNING | model=PDFA_bucket | log=BPIC15_3
+[2026-12-17 14:22:25] RUNNING | model=PDFA_bucket | log=BPIC15_4
+[2026-12-17 14:22:25] RUNNING | model=PDFA_bucket | log=BPIC15_5
+[2026-12-17 14:22:25] RUNNING | model=PDFA_bucket | log=Sepsis
+[2026-12-17 14:22:25] RUNNING | model=PDFA_bucket | log=BPI_Challenge_2012_A
+[2026-12-17 14:22:25] RUNNING | model=PDFA_bucket | log=BPI_Challenge_2012_O
+[2026-12-17 14:22:31] DONE | model=PDFA_bucket | log=Sepsis
+[2026-12-17 14:22:37] DONE | model=PDFA_bucket | log=BPI_Challenge_2012_O
+[2026-12-17 14:22:44] DONE | model=PDFA_bucket | log=BPI_Challenge_2012_A
+[2026-12-17 14:23:08] DONE | model=PDFA_bucket | log=BPIC15_1
+[2026-12-17 14:23:20] DONE | model=PDFA_bucket | log=BPIC15_4
+[2026-12-17 14:23:40] DONE | model=PDFA_bucket | log=BPIC15_2
+[2026-12-17 14:25:22] DONE | model=PDFA_bucket | log=BPIC15_3
+[2026-12-17 14:30:20] DONE | model=Sets2Sets | log=Sepsis
+[2026-12-17 14:39:50] DONE | model=Sets2Sets | log=BPIC15_4
+[2026-12-17 14:45:11] DONE | model=Sets2Sets | log=BPIC15_2
+[2026-12-17 14:46:13] DONE | model=PDFA_bucket | log=BPIC15_5

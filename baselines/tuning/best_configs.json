@@ -1,0 +1,68 @@
+{
+ "SuTraN_NDA": {
+  "config": 9,
+  "hparams": {
+   "d_model": 128,
+   "num_layers": 4,
+   "num_heads": 4,
+   "dropout": 0.1,
+   "lr": 0.001,
+   "batch_size": 256
+  },
+  "metric": "bos",
+  "mean_rank": 5.75,
+  "mean_bos": 0.582079036070047,
+  "n_logs": 8
+ },
+ "ED_LSTM": {
+  "config": 23,
+  "hparams": {
+   "d_model": 128,
+   "n_layers": 2,
+   "dropout": 0.2,
+   "lr": 0.0002,
+   "batch_size": 64
+  },
+  "metric": "bos",
+  "mean_rank": 5.375,
+  "mean_bos": 0.5706430437101391,
+  "n_logs": 8
+ },
+ "SEP_LSTM": {
+  "config": 4,
+  "hparams": {
+   "d_model": 50,
+   "num_shared_layers": 1,
+   "num_specialized_layers": 1,
+   "dropout": 0.2,
+   "lr": 0.002,
+   "batch_size": 256
+  },
+  "metric": "bos",
+  "mean_rank": 10.875,
+  "mean_bos": 0.512424885971056,
+  "n_logs": 8
+ },
+ "Sets2Sets": {
+  "config": 11,
+  "hparams": {
+   "hidden_size": 128,
+   "learning_rate": 0.0005,
+   "batch_size": 128
+  },
+  "metric": "bos",
+  "mean_rank": 5.4375,
+  "mean_bos": 0.5447971786632955,
+  "n_logs": 8
+ },
+ "PDFA_bucket": {
+  "config": 2,
+  "hparams": {
+   "eps": 0.5
+  },
+  "metric": "bos",
+  "mean_rank": 3.375,
+  "mean_bos": 0.3409200743990251,
+  "n_logs": 8
+ }
+}

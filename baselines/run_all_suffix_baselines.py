@@ -43,8 +43,8 @@ Train / eval control (mirrors approach_suffix_v2/run_all_suffix.py):
         # TEST_SET_RESULTS_prefixflip/ (implies --no-train); see eval_instability.py
 
 Usage with docker (run from baselines/):
-    docker run -it --rm -v $(pwd):/app --gpus all ppm-sutran-best python3 run_all_suffix_baselines.py --workers 15 --run-id 1
-    docker run -it --rm -v $(pwd):/app --gpus all ppm-sutran-best python3 run_all_suffix_baselines.py --workers 2 --run-ids 1 2 3 4 5
+    docker run -it --rm -v $(pwd):/app --gpus all ppm-sutran-best python3 run_all_suffix_baselines.py --workers 8 --run-id 2
+    docker run -it --rm -v $(pwd):/app --gpus all ppm-sutran-best python3 run_all_suffix_baselines.py --workers 8 --run-ids 1 2 3 4 5
 
 Arguments
 -----
@@ -74,15 +74,15 @@ from datetime import datetime
 # ---------------------------------------------------------------------------
 
 MODELS = [
-    "SuTraN_DA",
-    "SuTraN_NDA",
+    #"SuTraN_DA",
+    #"SuTraN_NDA",
     #"CRTP_LSTM_DA",
     #"CRTP_LSTM_NDA",
-    "ED_LSTM",
-    "SEP_LSTM",
-    "BEST",
+    #"ED_LSTM",
+    #"SEP_LSTM",
+    #"BEST",
     "PDFA_bucket",
-    "Sets2Sets",
+    #"Sets2Sets",
     #"ASTON",
 ]
 

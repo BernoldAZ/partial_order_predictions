@@ -1,0 +1,61 @@
+{
+ "model": "PDFA_bucket",
+ "sampler_seed": 0,
+ "grid_size": 7,
+ "tuning_epochs": null,
+ "search_space": {
+  "eps": [
+   0.005,
+   0.01,
+   0.02,
+   0.05,
+   0.1,
+   0.2,
+   0.5
+  ]
+ },
+ "configs": [
+  {
+   "id": 0,
+   "hparams": {
+    "eps": 0.05
+   }
+  },
+  {
+   "id": 1,
+   "hparams": {
+    "eps": 0.1
+   }
+  },
+  {
+   "id": 2,
+   "hparams": {
+    "eps": 0.5
+   }
+  },
+  {
+   "id": 3,
+   "hparams": {
+    "eps": 0.005
+   }
+  },
+  {
+   "id": 4,
+   "hparams": {
+    "eps": 0.01
+   }
+  },
+  {
+   "id": 5,
+   "hparams": {
+    "eps": 0.02
+   }
+  },
+  {
+   "id": 6,
+   "hparams": {
+    "eps": 0.2
+   }
+  }
+ ]
+}

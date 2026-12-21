@@ -19,16 +19,19 @@ scores are appended to tuning/tuning_runs.csv. That file is also the resume
 state: finished combinations are skipped, so the script can be re-run after an
 interruption.
 
+FIRST TIME RUNNING: You will need the json files, and if they are not created, you need to create them first
+docker run -it --rm --init -v $(pwd):/app ppm-sutran-best python3 tune_baselines.py --sample-configs
+
 Usage (run from baselines/):
     python3 tune_baselines.py --sample-configs                  # once: writes tuning/configs_<MODEL>.json
     python3 tune_baselines.py --workers 8                       # all models
-    python3 tune_baselines.py --models SuTraN_NDA ED_LSTM --workers 8
+    python3 tune_baselines.py --models SuTraN_NDA ED_LSTM SEP_LSTM Sets2Sets PDFA_bucket --workers 10
     python3 tune_baselines.py --models SEP_LSTM --retry-failed --workers 2
     python3 select_best_configs.py                              # afterwards
 
 Usage with docker (run from baselines/):
     docker run -it --rm --init -v $(pwd):/app --gpus all ppm-sutran-best python3 tune_baselines.py --sample-configs
-    docker run -it --rm --init -v $(pwd):/app --gpus all ppm-sutran-best python3 tune_baselines.py --workers 8
+    docker run -it --rm --init -v $(pwd):/app --gpus all ppm-sutran-best python3 tune_baselines.py --models SuTraN_NDA ED_LSTM SEP_LSTM Sets2Sets PDFA_bucket --workers 10
 """
 
 import argparse
