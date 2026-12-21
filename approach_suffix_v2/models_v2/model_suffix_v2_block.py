@@ -77,15 +77,19 @@ class GATv2EncoderGRUDecoderBlockV2(nn.Module):
         Number of GRU layers in the decoder.
     n_gnn_layers : int
         Number of stacked GATv2Conv layers in the encoder.
+    tss_index : int
+        Column of ts_start (time since case start) in data.x; read from the
+        log's tss_index.txt (0 only for logs without numeric features).
     nhead : int
         Number of GATv2Conv heads (concat=False → GATv2 output is d_model
         regardless of nhead).
     """
 
-    def __init__(self, num_activities: int, d_model: int = 64,
+    def __init__(self, num_activities: int, *, tss_index: int, d_model: int = 64,
                  dropout: float = 0.2, n_gru_layers: int = 1, nhead: int = 4,
                  n_gnn_layers: int = 2):
         super().__init__()
+        self.tss_index      = tss_index   # column of ts_start in data.x (tss_index.txt of the log)
         self.num_activities = num_activities
         self.d_model        = d_model
         self.n_gru_layers   = n_gru_layers
@@ -128,7 +132,7 @@ class GATv2EncoderGRUDecoderBlockV2(nn.Module):
                 init.orthogonal_(param.data)
 
     def _encode(self, data):
-        h = torch.cat([self.act_emb(data.cat_x[:, -1]), data.x[:, [0]]], dim=-1)
+        h = torch.cat([self.act_emb(data.cat_x[:, -1]), data.x[:, [self.tss_index]]], dim=-1)
         h = self.dropout(h)
         for gnn in self.gnn_layers:
             h = gnn(h, data.edge_index, data.edge_attr).relu()

@@ -21,6 +21,8 @@ Supported models
   suffix_v2_block_seq_prefixflip  →  results_time_gatv2_seq_gru_block_v2/  (test_seqgraphdataset_prefixflip.pt)
   suffix_v2_seq_prefixflip  →  results_time_gatv2_seq_gru_nb_v2_actnb/   (test_seqgraphdataset_prefixflip.pt)
   suffix_v2_prefixflip     →  results_time_gatv2_gru_nb_v2_actnb/       (test_graphdataset_prefixflip.pt)
+  suffix_v3_block_seq_prefixflip, suffix_v3_seq_prefixflip, suffix_v3_prefixflip
+      v3 counterparts (results_time_*_v3*/); also write <log>_predictions_prefixflip.pt
   suffix_v2_flip            →  results_time_gatv2_gru_nb_v2_actnb/       (test_graphdataset_flip.pt)
       Pre-split variant: reversed BEFORE the prefix/suffix cut (see
       dataframes_pipeline._flip_log_blocks), so labels differ from the
@@ -96,6 +98,31 @@ MODEL_CONFIGS = {
         'module':          'approach_suffix_v2.models_v2.run_suffix_v2',
         'results_subdir':  'results_time_gatv2_gru_nb_v2_actnb',
         'method_name':     'gatv2_gru_nb_v2_actnb',
+        'flip_data_file':  'test_graphdataset_prefixflip.pt',
+        'eval_func_name':  'run_eval_prefix_flip',
+        'result_csv_file': 'results_suffix_time_gnn_prefixflip.csv',
+    },
+    # v3 (spec/SPEC-pops-v3.md): also writes <log>_predictions_prefixflip.pt
+    'suffix_v3_block_seq_prefixflip': {
+        'module':          'approach_suffix_v2.models_v2.run_suffix_v3_block_seq',
+        'results_subdir':  'results_time_gatv2_seq_gru_block_v3',
+        'method_name':     'gatv2_seq_gru_block_v3',
+        'flip_data_file':  'test_seqgraphdataset_prefixflip.pt',
+        'eval_func_name':  'run_eval_prefix_flip',
+        'result_csv_file': 'results_suffix_time_gnn_prefixflip.csv',
+    },
+    'suffix_v3_seq_prefixflip': {
+        'module':          'approach_suffix_v2.models_v2.run_suffix_v3_seq',
+        'results_subdir':  'results_time_gatv2_seq_gru_nb_v3_actnb',
+        'method_name':     'gatv2_seq_gru_nb_v3_actnb',
+        'flip_data_file':  'test_seqgraphdataset_prefixflip.pt',
+        'eval_func_name':  'run_eval_prefix_flip',
+        'result_csv_file': 'results_suffix_time_gnn_prefixflip.csv',
+    },
+    'suffix_v3_prefixflip': {
+        'module':          'approach_suffix_v2.models_v2.run_suffix_v3',
+        'results_subdir':  'results_time_gatv2_gru_nb_v3_actnb',
+        'method_name':     'gatv2_gru_nb_v3_actnb',
         'flip_data_file':  'test_graphdataset_prefixflip.pt',
         'eval_func_name':  'run_eval_prefix_flip',
         'result_csv_file': 'results_suffix_time_gnn_prefixflip.csv',

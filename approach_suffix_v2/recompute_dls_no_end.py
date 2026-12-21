@@ -117,6 +117,7 @@ def recompute_log(mod, ds_stem, run_dir, log_name):
 
     model = mod.GATv2EncoderGRUDecoderNewBlockV2NoTime(
         num_activities=num_activities,
+        tss_index=0,   # the checkpoints it re-scores were trained on data.x[:, 0] (before the TSS fix)
         d_model=mod.D_MODEL,
         dropout=mod.DROPOUT,
         n_gru_layers=mod.N_GRU_LAYERS,

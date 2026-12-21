@@ -14,6 +14,15 @@ Supported models and their output CSVs
   suffix_v2_seq      → results_time_gatv2_seq_gru_nb_v2_actnb/run_N/results_suffix_time_gnn.csv
   suffix_v2_block    → results_time_gatv2_gru_block_v2/run_N/results_suffix_time_gnn.csv
   suffix_v2_block_seq → results_time_gatv2_seq_gru_block_v2/run_N/results_suffix_time_gnn.csv
+  suffix_v3          → results_time_gatv2_gru_nb_v3_actnb/run_N/results_suffix_time_gnn.csv
+  suffix_v3_seq      → results_time_gatv2_seq_gru_nb_v3_actnb/run_N/results_suffix_time_gnn.csv
+  suffix_v3_block    → results_time_gatv2_gru_block_v3/run_N/results_suffix_time_gnn.csv
+  suffix_v3_block_seq → results_time_gatv2_seq_gru_block_v3/run_N/results_suffix_time_gnn.csv
+  suffix_v2_setseq   → results_time_setseq_gru_nb_v2/run_N/results_suffix_time_gnn.csv
+  suffix_v3_setseq   → results_time_setseq_gru_nb_v3/run_N/results_suffix_time_gnn.csv
+  (Set-seq ablations, spec/SPEC-setseq-encoder.md)
+  (v3 = v2 with readout concat(attention pool, sum pool), spec/SPEC-pops-v3.md;
+   also writes <log>_predictions.pt)
 
 Usage
 -----
@@ -25,7 +34,9 @@ Usage
 
 Arguments
 -----
-   --model {suffix_v2, suffix_v2_seq, suffix_v2_block, suffix_v2_block_seq}
+   --model {suffix_v2, suffix_v2_seq, suffix_v2_block, suffix_v2_block_seq,
+            suffix_v3, suffix_v3_seq, suffix_v3_block, suffix_v3_block_seq,
+            suffix_v2_setseq, suffix_v3_setseq}
    --run-id N            repetition index (1-5)
    --run-ids N [N ...]   run several repetitions with one shared worker pool
    --workers N           event logs trained in parallel
@@ -104,6 +115,48 @@ MODEL_CONFIGS = {
         'version':         None,
         'no_log_path':     True,
         'results_subdir':  'results_time_gatv2_seq_gru_block_v2',
+        'csv_file':        'results_suffix_time_gnn.csv',
+    },
+    'suffix_v3': {
+        'module':          'approach_suffix_v2.models_v2.run_suffix_v3',
+        'version':         None,
+        'no_log_path':     True,
+        'results_subdir':  'results_time_gatv2_gru_nb_v3_actnb',
+        'csv_file':        'results_suffix_time_gnn.csv',
+    },
+    'suffix_v3_seq': {
+        'module':          'approach_suffix_v2.models_v2.run_suffix_v3_seq',
+        'version':         None,
+        'no_log_path':     True,
+        'results_subdir':  'results_time_gatv2_seq_gru_nb_v3_actnb',
+        'csv_file':        'results_suffix_time_gnn.csv',
+    },
+    'suffix_v3_block': {
+        'module':          'approach_suffix_v2.models_v2.run_suffix_v3_block',
+        'version':         None,
+        'no_log_path':     True,
+        'results_subdir':  'results_time_gatv2_gru_block_v3',
+        'csv_file':        'results_suffix_time_gnn.csv',
+    },
+    'suffix_v3_block_seq': {
+        'module':          'approach_suffix_v2.models_v2.run_suffix_v3_block_seq',
+        'version':         None,
+        'no_log_path':     True,
+        'results_subdir':  'results_time_gatv2_seq_gru_block_v3',
+        'csv_file':        'results_suffix_time_gnn.csv',
+    },
+    'suffix_v2_setseq': {
+        'module':          'approach_suffix_v2.models_v2.run_suffix_v2_setseq',
+        'version':         None,
+        'no_log_path':     True,
+        'results_subdir':  'results_time_setseq_gru_nb_v2',
+        'csv_file':        'results_suffix_time_gnn.csv',
+    },
+    'suffix_v3_setseq': {
+        'module':          'approach_suffix_v2.models_v2.run_suffix_v3_setseq',
+        'version':         None,
+        'no_log_path':     True,
+        'results_subdir':  'results_time_setseq_gru_nb_v3',
         'csv_file':        'results_suffix_time_gnn.csv',
     },
 }

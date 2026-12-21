@@ -21,6 +21,8 @@ Supported models
   suffix_v2_block_seq_prefixrandom  →  results_time_gatv2_seq_gru_block_v2/  (test_seqgraphdataset_prefixrandom.pt)
   suffix_v2_seq_prefixrandom  →  results_time_gatv2_seq_gru_nb_v2_actnb/   (test_seqgraphdataset_prefixrandom.pt)
   suffix_v2_prefixrandom     →  results_time_gatv2_gru_nb_v2_actnb/       (test_graphdataset_prefixrandom.pt)
+  suffix_v3_block_seq_prefixrandom, suffix_v3_seq_prefixrandom, suffix_v3_prefixrandom
+      v3 counterparts (results_time_*_v3*/); also write <log>_predictions_prefixrandom.pt
   suffix_v2_random            →  results_time_gatv2_gru_nb_v2_actnb/       (test_graphdataset_random.pt)
       Pre-split variant: shuffled BEFORE the prefix/suffix cut (see
       dataframes_pipeline._shuffle_log_blocks), so labels differ from the
@@ -96,6 +98,31 @@ MODEL_CONFIGS = {
         'module':           'approach_suffix_v2.models_v2.run_suffix_v2',
         'results_subdir':   'results_time_gatv2_gru_nb_v2_actnb',
         'method_name':      'gatv2_gru_nb_v2_actnb',
+        'random_data_file': 'test_graphdataset_prefixrandom.pt',
+        'eval_func_name':   'run_eval_prefix_random',
+        'result_csv_file':  'results_suffix_time_gnn_prefixrandom.csv',
+    },
+    # v3 (spec/SPEC-pops-v3.md): also writes <log>_predictions_prefixrandom.pt
+    'suffix_v3_block_seq_prefixrandom': {
+        'module':           'approach_suffix_v2.models_v2.run_suffix_v3_block_seq',
+        'results_subdir':   'results_time_gatv2_seq_gru_block_v3',
+        'method_name':      'gatv2_seq_gru_block_v3',
+        'random_data_file': 'test_seqgraphdataset_prefixrandom.pt',
+        'eval_func_name':   'run_eval_prefix_random',
+        'result_csv_file':  'results_suffix_time_gnn_prefixrandom.csv',
+    },
+    'suffix_v3_seq_prefixrandom': {
+        'module':           'approach_suffix_v2.models_v2.run_suffix_v3_seq',
+        'results_subdir':   'results_time_gatv2_seq_gru_nb_v3_actnb',
+        'method_name':      'gatv2_seq_gru_nb_v3_actnb',
+        'random_data_file': 'test_seqgraphdataset_prefixrandom.pt',
+        'eval_func_name':   'run_eval_prefix_random',
+        'result_csv_file':  'results_suffix_time_gnn_prefixrandom.csv',
+    },
+    'suffix_v3_prefixrandom': {
+        'module':           'approach_suffix_v2.models_v2.run_suffix_v3',
+        'results_subdir':   'results_time_gatv2_gru_nb_v3_actnb',
+        'method_name':      'gatv2_gru_nb_v3_actnb',
         'random_data_file': 'test_graphdataset_prefixrandom.pt',
         'eval_func_name':   'run_eval_prefix_random',
         'result_csv_file':  'results_suffix_time_gnn_prefixrandom.csv',

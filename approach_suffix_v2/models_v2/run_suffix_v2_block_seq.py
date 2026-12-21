@@ -38,6 +38,7 @@ D_MODEL      = 64
 DROPOUT      = 0.4
 N_GRU_LAYERS = 1
 N_GNN_LAYERS = 2
+NHEAD        = 4     # GATv2 heads (was the model default; constant since pops-tuning)
 LR           = 0.002
 MAX_EPOCHS   = 200
 PATIENCE     = 24
@@ -182,6 +183,8 @@ def run(log_name: str, results_dir: str = None, run_id: int = 0,
 
     with open(os.path.join(data_dir, f'{log_name}_cardin_list_prefix.pkl'), 'rb') as f:
         pref_cat_cars = pickle.load(f)
+    with open(os.path.join(data_dir, 'tss_index.txt')) as f:
+        tss_index = int(f.read())   # column of ts_start in data.x
     window_size    = train_data[0].suffix_act.shape[0]
     num_activities = pref_cat_cars[-1] + 2
 
@@ -193,10 +196,12 @@ def run(log_name: str, results_dir: str = None, run_id: int = 0,
     # ── Build model ───────────────────────────────────────────────────────────
     model = GATv2EncoderGRUDecoderBlockV2(
         num_activities=num_activities,
+        tss_index=tss_index,
         d_model=D_MODEL,
         dropout=DROPOUT,
         n_gru_layers=N_GRU_LAYERS,
         n_gnn_layers=N_GNN_LAYERS,
+        nhead=NHEAD,
     ).to(device)
     num_trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print(f"Parameters: {num_trainable_params:,}")
@@ -455,15 +460,19 @@ def _run_eval_variant(log_name: str, results_dir: str, tag: str):
 
     with open(os.path.join(data_dir, f'{log_name}_cardin_list_prefix.pkl'), 'rb') as f:
         pref_cat_cars = pickle.load(f)
+    with open(os.path.join(data_dir, 'tss_index.txt')) as f:
+        tss_index = int(f.read())   # column of ts_start in data.x
     window_size    = test_data[0].suffix_act.shape[0]
     num_activities = pref_cat_cars[-1] + 2
 
     model = GATv2EncoderGRUDecoderBlockV2(
         num_activities=num_activities,
+        tss_index=tss_index,
         d_model=D_MODEL,
         dropout=DROPOUT,
         n_gru_layers=N_GRU_LAYERS,
         n_gnn_layers=N_GNN_LAYERS,
+        nhead=NHEAD,
     ).to(device)
     num_trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 

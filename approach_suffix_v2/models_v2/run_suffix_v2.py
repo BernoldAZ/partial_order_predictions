@@ -33,6 +33,7 @@ D_MODEL      = 64
 DROPOUT      = 0.4
 N_GRU_LAYERS = 1
 N_GNN_LAYERS = 2
+NHEAD        = 4     # GATv2 heads (was the model default; constant since pops-tuning)
 LR           = 0.002
 MAX_EPOCHS   = 200
 PATIENCE     = 24
@@ -81,7 +82,7 @@ def _loss(act_logits, nb_logits, data, num_activities, nb_pos_weight):
 
 @torch.no_grad()
 def _compute_metrics(suffix_acts, suffix_nb, act_labels, nb_labels,
-                     num_activities, compute_ges=False, compute_first_step=False):
+                     num_activities, compute_ges=False, compute_first_step=False, exact_ges=True):
     device  = suffix_acts.device
     N, W    = suffix_acts.shape
     end_tok = num_activities - 1
@@ -179,7 +180,7 @@ def _compute_metrics(suffix_acts, suffix_nb, act_labels, nb_labels,
              (nbl_cpu[i, :int(al_cpu[i])] > 0.5).tolist())
             for i in range(N)
         ]
-        if COMPUTE_GES:
+        if COMPUTE_GES and exact_ges:
             try:
                 with ProcessPoolExecutor(max_workers=GES_WORKERS) as pool:
                     ges_vals = list(pool.map(ges_exact_compute_sample, args_list))
@@ -205,7 +206,7 @@ def _compute_metrics(suffix_acts, suffix_nb, act_labels, nb_labels,
 
 @torch.no_grad()
 def _evaluate(model, loader, device, num_activities, window_size,
-              compute_ges=False, compute_first_step=False, do_eval=True):
+              compute_ges=False, compute_first_step=False, do_eval=True, exact_ges=True):
     model.eval()
     all_acts, all_nb = [], []
     all_lbl_acts, all_lbl_nb = [], []
@@ -232,7 +233,8 @@ def _evaluate(model, loader, device, num_activities, window_size,
 
     result = _compute_metrics(sa, snb, la, lnb, num_activities,
                               compute_ges=compute_ges,
-                              compute_first_step=compute_first_step)
+                              compute_first_step=compute_first_step,
+                              exact_ges=exact_ges)
     evaluation_time = time.time() - evaluation_start
     return (*result, inference_time, evaluation_time)
 
@@ -240,7 +242,21 @@ def _evaluate(model, loader, device, num_activities, window_size,
 # ─── Main ─────────────────────────────────────────────────────────────────────
 
 def run(log_name: str, results_dir: str = None, run_id: int = 0,
-        do_train: bool = True, do_eval: bool = True):
+        do_train: bool = True, do_eval: bool = True,
+        eval_split: str = 'test', hparams: dict = None):
+    """eval_split / hparams are used by tune_pops.py (spec/SPEC-pops-tuning.md).
+    hparams overrides the module constants (keys below); None = the normal run.
+    eval_split='val': train, then score the best checkpoint on the validation set
+    (BOS, DLS) -> val_scores.pkl in results_dir; nothing of the test set is used."""
+    hp = dict(hparams or {})
+    _unknown = set(hp) - {'d_model', 'n_gnn_layers', 'n_gru_layers', 'nhead', 'dropout', 'lr',
+                          'batch_size', 'max_epochs'}
+    assert not _unknown, f"unknown hparams: {_unknown}"
+    assert eval_split in ('test', 'val'), eval_split
+    d_model, dropout = hp.get('d_model', D_MODEL), hp.get('dropout', DROPOUT)
+    n_gnn_layers, n_gru_layers = hp.get('n_gnn_layers', N_GNN_LAYERS), hp.get('n_gru_layers', N_GRU_LAYERS)
+    nhead, lr, batch_size = hp.get('nhead', NHEAD), hp.get('lr', LR), hp.get('batch_size', BATCH_SIZE)
+    max_epochs = hp.get('max_epochs', MAX_EPOCHS)
     torch.manual_seed(run_id)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(run_id)
@@ -259,6 +275,8 @@ def run(log_name: str, results_dir: str = None, run_id: int = 0,
 
     with open(os.path.join(data_dir, f'{log_name}_cardin_list_prefix.pkl'), 'rb') as f:
         pref_cat_cars = pickle.load(f)
+    with open(os.path.join(data_dir, 'tss_index.txt')) as f:
+        tss_index = int(f.read())   # column of ts_start in data.x
     window_size    = train_data[0].suffix_act.shape[0]
     num_activities = pref_cat_cars[-1] + 2
 
@@ -275,16 +293,18 @@ def run(log_name: str, results_dir: str = None, run_id: int = 0,
     print(f"num_activities={num_activities}  window_size={window_size}  "
           f"nb_pos_weight={nb_pos_weight:.2f}")
 
-    train_loader = DataLoader(train_data, batch_size=BATCH_SIZE, shuffle=True,  drop_last=True)
+    train_loader = DataLoader(train_data, batch_size=batch_size, shuffle=True,  drop_last=True)
     val_loader   = DataLoader(val_data,   batch_size=BATCH_SIZE, shuffle=False)
 
     # ── Build model ───────────────────────────────────────────────────────────
     model = GATv2EncoderGRUDecoderNewBlockV2NoTime(
         num_activities=num_activities,
-        d_model=D_MODEL,
-        dropout=DROPOUT,
-        n_gru_layers=N_GRU_LAYERS,
-        n_gnn_layers=N_GNN_LAYERS,
+        tss_index=tss_index,
+        d_model=d_model,
+        dropout=dropout,
+        n_gru_layers=n_gru_layers,
+        n_gnn_layers=n_gnn_layers,
+        nhead=nhead,
     ).to(device)
     num_trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print(f"Parameters: {num_trainable_params:,}")
@@ -293,7 +313,7 @@ def run(log_name: str, results_dir: str = None, run_id: int = 0,
     best_model_path = os.path.join(results_dir, f'{log_name}_{METHOD_NAME}.pt')
 
     if do_train:
-        optimizer    = torch.optim.NAdam(model.parameters(), lr=LR)
+        optimizer    = torch.optim.NAdam(model.parameters(), lr=lr)
         lr_scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
             optimizer, mode='min', factor=0.5, patience=LR_PATIENCE, threshold=1e-4, min_lr=0)
 
@@ -303,7 +323,7 @@ def run(log_name: str, results_dir: str = None, run_id: int = 0,
         train_start    = time.time()
 
         # ── Training loop ─────────────────────────────────────────────────────────
-        for epoch in range(MAX_EPOCHS):
+        for epoch in range(max_epochs):
             torch.manual_seed(epoch)
             model.train()
             total_loss, n_batches = 0.0, 0
@@ -356,6 +376,15 @@ def run(log_name: str, results_dir: str = None, run_id: int = 0,
     # ── Test ──────────────────────────────────────────────────────────────────
     model.load_state_dict(torch.load(best_model_path, weights_only=True))
     model.to(device)
+
+    if eval_split == 'val':
+        res = _evaluate(model, val_loader, device, num_activities, window_size,
+                        compute_ges=True, exact_ges=False)      # BOS on validation, GES skipped
+        scores = {'bos': res[15]['combined'], 'dls': res[0]}
+        with open(os.path.join(results_dir, 'val_scores.pkl'), 'wb') as f:
+            pickle.dump(scores, f)
+        print(f"Validation BOS {scores['bos']:.4f}  DLS {scores['dls']:.4f} → {results_dir}/val_scores.pkl")
+        return scores
 
     test_loader = DataLoader(test_data, batch_size=BATCH_SIZE, shuffle=False)
 
@@ -585,15 +614,19 @@ def _run_eval_variant(log_name: str, results_dir: str, tag: str):
 
     with open(os.path.join(data_dir, f'{log_name}_cardin_list_prefix.pkl'), 'rb') as f:
         pref_cat_cars = pickle.load(f)
+    with open(os.path.join(data_dir, 'tss_index.txt')) as f:
+        tss_index = int(f.read())   # column of ts_start in data.x
     window_size    = test_data[0].suffix_act.shape[0]
     num_activities = pref_cat_cars[-1] + 2
 
     model = GATv2EncoderGRUDecoderNewBlockV2NoTime(
         num_activities=num_activities,
+        tss_index=tss_index,
         d_model=D_MODEL,
         dropout=DROPOUT,
         n_gru_layers=N_GRU_LAYERS,
         n_gnn_layers=N_GNN_LAYERS,
+        nhead=NHEAD,
     ).to(device)
     num_trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
