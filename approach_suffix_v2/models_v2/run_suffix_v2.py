@@ -317,8 +317,7 @@ def run(log_name: str, results_dir: str = None, run_id: int = 0,
         lr_scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
             optimizer, mode='min', factor=0.5, patience=LR_PATIENCE, threshold=1e-4, min_lr=0)
 
-        best_dl_sim   = -1.0
-        best_nb_f1    = -1.0
+        best_bo       = -1.0     # validation BOS: early stopping, checkpoint, LR scheduler
         patience_count = 0
         train_start    = time.time()
 
@@ -342,22 +341,20 @@ def run(log_name: str, results_dir: str = None, run_id: int = 0,
             train_loss = total_loss / max(n_batches, 1)
 
             (dl_sim, mean_pred_len, mean_actual_len, nb_f1, nb_acc,
-             _, _, _, _, _, _, _, _, _, _, _, _, _) = _evaluate(
-                model, val_loader, device, num_activities, window_size)
+             _, _, _, _, _, _, _, _, _, _, bo, _, _) = _evaluate(
+                model, val_loader, device, num_activities, window_size,
+                compute_ges=True, exact_ges=False)      # BOS per epoch, GES skipped
+            bo_comb = bo['combined']
 
-            lr_scheduler.step(1.0 - dl_sim)
+            lr_scheduler.step(1.0 - bo_comb)
             lr = optimizer.param_groups[0]['lr']
             print(f"[{log_name}] Epoch {epoch+1:4d}  loss={train_loss:.4f}  "
-                  f"DL={dl_sim:.4f}  NB_F1={nb_f1:.4f}  NB_acc={nb_acc:.4f}  "
+                  f"BO={bo_comb:.4f}  DL={dl_sim:.4f}  NB_F1={nb_f1:.4f}  NB_acc={nb_acc:.4f}  "
                   f"lr={lr:.2e}  len_pred={mean_pred_len:.1f}  len_gt={mean_actual_len:.1f}")
 
-            if dl_sim > best_dl_sim:
+            if bo_comb > best_bo:
                 torch.save(model.state_dict(), best_model_path)
-
-            better = dl_sim > best_dl_sim or nb_f1 > best_nb_f1
-            if better:
-                best_dl_sim = max(best_dl_sim, dl_sim)
-                best_nb_f1  = max(best_nb_f1,  nb_f1)
+                best_bo        = bo_comb
                 patience_count = 0
             else:
                 patience_count += 1
