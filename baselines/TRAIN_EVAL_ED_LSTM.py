@@ -185,8 +185,8 @@ def train_eval(log_name,
     _unknown = set(hp) - {'d_model', 'n_layers', 'dropout', 'lr', 'batch_size', 'num_epochs'}
     assert not _unknown, f"unknown hparams: {_unknown}"
     dropout = hp.get('dropout', 0.2)
-    batch_size = hp.get('batch_size', 128)
-    n_layers = hp.get('n_layers', 4)
+    batch_size = hp.get('batch_size', 64)
+    n_layers = hp.get('n_layers', 2)
 
 
     # specifying path results and callbacks 
@@ -272,7 +272,7 @@ def train_eval(log_name,
     # Import Benchmark model 
     from LSTM_seq2seq.enc_dec_lstm import EncDecLSTM_no_context
 
-    d_model = hp.get('d_model', 64)
+    d_model = hp.get('d_model', 128)
     model = EncDecLSTM_no_context(num_activities=num_activities, 
                         d_model=d_model, 
                         n_layers=n_layers,

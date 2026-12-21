@@ -75,14 +75,14 @@ from datetime import datetime
 
 MODELS = [
     #"SuTraN_DA",
-    #"SuTraN_NDA",
+    "SuTraN_NDA",
     #"CRTP_LSTM_DA",
     #"CRTP_LSTM_NDA",
-    #"ED_LSTM",
-    #"SEP_LSTM",
+    "ED_LSTM",
+    "SEP_LSTM",
     #"BEST",
     "PDFA_bucket",
-    #"Sets2Sets",
+    "Sets2Sets",
     #"ASTON",
 ]
 

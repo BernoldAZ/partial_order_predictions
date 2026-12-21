@@ -39,7 +39,7 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
     the automaton is learned in any case.
     eval_split='val': write the validation predictions and return (no test prediction).
     hparams: overrides used by tune_baselines.py (key: eps, the ALERGIA merge parameter);
-    default None = eps 0.05.
+    default None = eps 0.5 (tuned, tuning/best_configs.json).
     """
     hp = dict(hparams or {})
     _unknown = set(hp) - {'eps'}
@@ -52,7 +52,7 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
     train = train_cases(log_dir, meta)
     train_symbols = {b for case in train for b in case}
     start = time.time()
-    model = learn(train, eps=hp.get('eps', 0.05))
+    model = learn(train, eps=hp.get('eps', 0.5))
     training_time = time.time() - start
 
     if eval_split == 'val':

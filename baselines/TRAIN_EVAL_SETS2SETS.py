@@ -42,7 +42,7 @@ from partial_order_metrics import ges_exact_compute_sample, bucket_order_similar
 from prediction_instability import dl_similarity
 
 GES_WORKERS = 4  # processes for the per-sample exact GES (one CBC ILP each)
-BATCH_SIZE = 64    # training samples per update (their code: 1)
+BATCH_SIZE = 128   # training samples per update (their code: 1)
 DECODE_BATCH = 512 # samples per batch for the validation loss and decoding
 USE_GPU = True
 TAU_GRID = [round(0.05 * i, 2) for i in range(1, 20)]  # 0.05 ... 0.95
@@ -87,13 +87,13 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
 
     eval_split='val': choose tau, write the validation predictions and return (no test prediction).
     hparams: overrides used by tune_baselines.py (keys: hidden_size, learning_rate, batch_size);
-    default None = the authors' values (hidden_size, learning_rate) and BATCH_SIZE.
+    default None = the tuned values (tuning/best_configs.json).
     """
     hp = dict(hparams or {})
     _unknown = set(hp) - {'hidden_size', 'learning_rate', 'batch_size'}
     assert not _unknown, f"unknown hparams: {_unknown}"
-    hidden_size = hp.get('hidden_size', S2S.hidden_size)
-    learning_rate = hp.get('learning_rate', S2S.learning_rate)
+    hidden_size = hp.get('hidden_size', 128)
+    learning_rate = hp.get('learning_rate', 0.0005)
     batch_size = hp.get('batch_size', BATCH_SIZE)
     log_dir = os.path.join('results_per_log', log_name)
     backup_path = os.path.abspath(results_dir or os.path.join(log_dir, f"SETS2SETS_results_run{run_id}"))

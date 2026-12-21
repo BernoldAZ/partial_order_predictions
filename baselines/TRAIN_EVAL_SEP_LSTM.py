@@ -184,11 +184,11 @@ def train_eval(log_name,
     _unknown = set(hp) - {'d_model', 'num_shared_layers', 'num_specialized_layers', 'dropout', 'lr',
                           'batch_size', 'num_epochs'}
     assert not _unknown, f"unknown hparams: {_unknown}"
-    d_model = hp.get('d_model', 100)
+    d_model = hp.get('d_model', 50)
     num_shared_layers = hp.get('num_shared_layers', 1)
     num_specialized_layers = hp.get('num_specialized_layers', 1)
     dropout = hp.get('dropout', 0.2)
-    batch_size = hp.get('batch_size', 128)
+    batch_size = hp.get('batch_size', 256)
 
 
     # specifying path results and callbacks 

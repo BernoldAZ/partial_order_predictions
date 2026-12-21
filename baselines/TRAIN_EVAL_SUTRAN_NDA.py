@@ -182,10 +182,10 @@ def train_eval(log_name,
     hp = dict(hparams or {})
     _unknown = set(hp) - {'d_model', 'num_layers', 'num_heads', 'dropout', 'lr', 'batch_size', 'num_epochs'}
     assert not _unknown, f"unknown hparams: {_unknown}"
-    d_model = hp.get('d_model', 32)
+    d_model = hp.get('d_model', 128)
     num_prefix_encoder_layers = hp.get('num_layers', 4)
     num_decoder_layers = hp.get('num_layers', 4)
-    num_heads = hp.get('num_heads', 8)
+    num_heads = hp.get('num_heads', 4)
     d_ff = 4*d_model 
     prefix_embedding = False
     layernorm_embeds = True
@@ -199,8 +199,8 @@ def train_eval(log_name,
     log_transformed = False
     num_target_tens = 3
 
-    dropout = hp.get('dropout', 0.2)
-    batch_size = hp.get('batch_size', 128)
+    dropout = hp.get('dropout', 0.1)
+    batch_size = hp.get('batch_size', 256)
 
 
     # specifying path results and callbacks 
@@ -280,7 +280,7 @@ def train_eval(log_name,
 
     # Initializing optimizer and learning rate scheduler 
     decay_factor = 0.96
-    lr = hp.get('lr', 0.0002)
+    lr = hp.get('lr', 0.001)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0001)
     # lr_scheduler = torch.optim.lr_scheduler.ExponentialLR(optimizer=optimizer, gamma=decay_factor)
     lr_scheduler = torch.optim.lr_scheduler.ExponentialLR(optimizer=optimizer, gamma=decay_factor)

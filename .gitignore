@@ -16,6 +16,7 @@ approach_suffix_v2/results_per_log/
 latex/
 
 # Revision planning documents (IJCAI resubmission)
+.claude/
 REVISION_PLAN.md
 spec/
 tasks/
