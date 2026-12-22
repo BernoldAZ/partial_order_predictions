@@ -24,6 +24,7 @@ Usage (from baselines/):
 """
 
 import argparse
+import math
 import os
 import pickle
 from concurrent.futures import ProcessPoolExecutor
@@ -63,13 +64,15 @@ def scores(pool, chunksize, desc, test_path, c, theta):
     out_path = os.path.join(test_path, 'po_ttne_val_results.pkl')
     if os.path.isfile(out_path):
         res = load_pkl(out_path)
-        assert res['X'] == theta, f"{out_path}: cached theta {res['X']} != {theta}"
+        # float32 vs float64 rounding of the same quantile (NumPy versions differ) is not a mismatch
+        assert math.isclose(res['X'], theta, rel_tol=1e-6), f"{out_path}: cached theta {res['X']} != {theta}"
     else:
         res = score_test(pool, chunksize, desc, test_path, c['mean_std_ttne'], c['end_tok'],
                          theta, c['q'], c['nb_labels'])
         with open(out_path, 'wb') as f:
             pickle.dump(res, f)
-    dls = float(torch.load(os.path.join(test_path, 'dam_lev_similarity.pt'), weights_only=True).mean())
+    dls = float(torch.load(os.path.join(test_path, 'dam_lev_similarity.pt'), weights_only=True,
+                                 map_location='cpu').mean())   # saved from the GPU
     return {'bos': res['bo_combined'], 'ges': res['ges_exact'], 'dls': dls}
 
 

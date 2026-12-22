@@ -8,8 +8,11 @@ __pycache__/
 # Event log data
 all_event_logs/
 
-# Experiment results
-baselines/results_per_log/
+# Experiment results baselines: keep metrics, drop large tensors
+baselines/results_per_log/**/*_tensordataset*.pt
+baselines/results_per_log/**/*_new_block_labels.pt
+
+# Experiment results pops
 approach_suffix_v2/results_per_log/
 
 # Latex documents

@@ -17,6 +17,11 @@ OWN_CONFIGS = {
         "results_sub": "approach_suffix_v2/results_time_gatv2_gru_nb_v2_actnb", # decoder Event by Event
         "csv_file":    "results_suffix_time_gnn.csv",
     },
+    "Graph_v3": {
+        # "results_sub": "approach_suffix_v2/results_time_gatv2_gru_block_v2", # decoder Block by Block
+        "results_sub": "approach_suffix_v2/results_time_gatv2_gru_nb_v3_actnb", # decoder Event by Event
+        "csv_file":    "results_suffix_time_gnn.csv",
+    },
     "Oracle-Sequential": {
         "results_sub": "approach_suffix_v2/results_oracle_sequential",
         "csv_file":    "results_suffix_time_gnn.csv",

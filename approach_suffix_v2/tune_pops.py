@@ -19,14 +19,14 @@ baselines/select_best_configs.py, and writes tuning/tuning_summary.csv and
 tuning/best_configs.json.
 
 Usage (from the repo root):
-    python approach_suffix_v2/tune_pops.py --sample-configs        # once: tuning/configs_<MODEL>.json
-    python approach_suffix_v2/tune_pops.py --workers 8              # both models
+    python tune_pops.py --sample-configs        # once: tuning/configs_<MODEL>.json
+    python tune_pops.py --workers 10              # both models
     python approach_suffix_v2/tune_pops.py --models suffix_v3 --retry-failed --workers 2
     python approach_suffix_v2/tune_pops.py --select                 # afterwards
 
 Docker (from the repo root):
     docker run -it --rm --init -v $(pwd):/workspace ml-jupyter-gpu python approach_suffix_v2/tune_pops.py --sample-configs
-    docker run -it --rm --init -v $(pwd):/workspace --gpus all ml-jupyter-gpu python approach_suffix_v2/tune_pops.py --workers 8
+    docker run -it --rm --init -v $(pwd):/workspace --gpus all ml-jupyter-gpu python approach_suffix_v2/tune_pops.py --workers 10
     docker run -it --rm --init -v $(pwd):/workspace ml-jupyter-gpu python approach_suffix_v2/tune_pops.py --select
 """
 
