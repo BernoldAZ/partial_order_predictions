@@ -33,9 +33,9 @@ from model_suffix_v2_setseq import SetSeqEncoderGRUDecoderNewBlockV2
 from partial_order_metrics import ges_exact_compute_sample, bucket_order_similarity
 
 # ─── Hyperparameters ──────────────────────────────────────────────────────────
-D_MODEL      = 64
+D_MODEL      = 128
 DROPOUT      = 0.4
-N_GRU_LAYERS = 1
+N_GRU_LAYERS = 2
 N_GNN_LAYERS = 2
 LR           = 0.002
 MAX_EPOCHS   = 200

@@ -32,9 +32,9 @@ from model_suffix_v2_block import GATv2EncoderGRUDecoderBlockV2, build_block_tar
 from partial_order_metrics import ges_exact_compute_sample, bucket_order_similarity
 
 # ─── Hyperparameters ──────────────────────────────────────────────────────────
-D_MODEL      = 64
+D_MODEL      = 128
 DROPOUT      = 0.4
-N_GRU_LAYERS = 1
+N_GRU_LAYERS = 2
 N_GNN_LAYERS = 2
 NHEAD        = 4     # GATv2 heads (was the model default; constant since pops-tuning)
 LR           = 0.002

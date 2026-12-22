@@ -37,11 +37,11 @@ from model_suffix_v3 import GATv2EncoderGRUDecoderNewBlockV3NoTime
 from partial_order_metrics import ges_exact_compute_sample, bucket_order_similarity
 
 # ─── Hyperparameters ──────────────────────────────────────────────────────────
-D_MODEL      = 64
-DROPOUT      = 0.4
+D_MODEL      = 128
+DROPOUT      = 0.2
 N_GRU_LAYERS = 1
 N_GNN_LAYERS = 2
-NHEAD        = 4     # GATv2 heads (was the model default; constant since pops-tuning)
+NHEAD        = 8     # GATv2 heads (was the model default; constant since pops-tuning)
 LR           = 0.002
 MAX_EPOCHS   = 200
 PATIENCE     = 24
