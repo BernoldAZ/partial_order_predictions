@@ -44,7 +44,7 @@ Train / eval control (mirrors approach_suffix_v2/run_all_suffix.py):
 
 Usage with docker (run from baselines/):
     docker run -it --rm -v $(pwd):/app --gpus all ppm-sutran-best python3 run_all_suffix_baselines.py --workers 8 --run-id 1 
-    docker run -it --rm -v $(pwd):/app --gpus all ppm-sutran-best python3 run_all_suffix_baselines.py --workers 10 --run-ids 1 2
+    docker run -it --rm -v $(pwd):/app --gpus all ppm-sutran-best python3 run_all_suffix_baselines.py --workers 10 --run-ids 1 2 3 4 5
 
 Arguments
 -----

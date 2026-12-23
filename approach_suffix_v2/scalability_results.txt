@@ -5,19 +5,19 @@ Oracle-Sequential     1                NaN                 NaN                  
          SEP-LSTM     2           326.8000              4.7800                   2.4000           13.7300   94818.0000
      SuTraN (NDA)     2          5855.2900             28.1700                  14.1420           29.4500 1926675.0000
           ED-LSTM     2          5680.3500              1.1100                   0.5570            2.4300  506258.0000
+         Graph_v3     2           480.6900              1.4000                   0.7030         1158.7000  523923.0000
          Graph_v2     5          3438.7800              4.2300                   2.1230         1373.8200  122387.0000
         Sets2Sets     2          1165.3500             10.7400                   5.3920         1997.2900  945572.0000
-         Graph_v3     2           410.6200              0.8000                   0.4020         1723.2200  126611.0000
       PDFA-bucket     1            48.9200              0.0200                   0.0100            2.3700          NaN
 
 === Log: BPIC15_2 ===
             Model  Runs  Training time (s)  Inference time (s)  Inference / sample (ms)  Testing time (s)     # params
 Oracle-Sequential     1                NaN                 NaN                      NaN               NaN          NaN
+         Graph_v3     2           454.9600              1.0100                   0.6370         4127.4000  521859.0000
           ED-LSTM     2          3965.6800              1.2000                   0.7570            2.7500  504194.0000
         Sets2Sets     2           867.3900              5.3100                   3.3500         1703.0500  920851.0000
          SEP-LSTM     2           289.8900              6.0300                   3.8040           17.7400   93690.0000
          Graph_v2     5          2324.1200              3.8700                   2.4420         3079.4900  121091.0000
-         Graph_v3     2           282.7700              0.8300                   0.5240         2563.5600  125315.0000
      SuTraN (NDA)     2          2449.3600             34.3200                  21.6530           35.8500 1924611.0000
       PDFA-bucket     1            82.2100              0.0200                   0.0130           44.1200          NaN
 
@@ -26,7 +26,7 @@ Oracle-Sequential     1                NaN                 NaN                  
 Oracle-Sequential     1                NaN                 NaN                      NaN               NaN          NaN
          SEP-LSTM     2           427.2400              6.0800                   2.4920           15.9700   94254.0000
           ED-LSTM     2          6151.3200              0.8600                   0.3520            2.9700  505226.0000
-         Graph_v3     2           475.3400              0.8700                   0.3570         1266.1400  125963.0000
+         Graph_v3     2           614.4000              1.2500                   0.5120         1702.9200  522891.0000
      SuTraN (NDA)     2          5314.7400             36.3100                  14.8810           37.8200 1925643.0000
         Sets2Sets     2          1407.5800             13.6000                   5.5740         3653.3000  930441.0000
          Graph_v2     5          5434.3100              5.2500                   2.1520         1446.0300  121739.0000
@@ -35,7 +35,7 @@ Oracle-Sequential     1                NaN                 NaN                  
 === Log: BPIC15_4 ===
             Model  Runs  Training time (s)  Inference time (s)  Inference / sample (ms)  Testing time (s)     # params
 Oracle-Sequential     1                NaN                 NaN                      NaN               NaN          NaN
-         Graph_v3     2           225.4900              0.6000                   0.3730         3336.4200  121189.0000
+         Graph_v3     2           390.6400              0.9700                   0.6040         2884.8500  513061.0000
      SuTraN (NDA)     2          2806.0300             23.0200                  14.3250           24.0800 1920165.0000
         Sets2Sets     2           877.5400              4.0400                   2.5140         5104.5900  869502.0000
          Graph_v2     5          2492.1100              3.7400                   2.3270         3375.5300  116965.0000
@@ -46,7 +46,7 @@ Oracle-Sequential     1                NaN                 NaN                  
 === Log: BPIC15_5 ===
             Model  Runs  Training time (s)  Inference time (s)  Inference / sample (ms)  Testing time (s)     # params
 Oracle-Sequential     1                NaN                 NaN                      NaN               NaN          NaN
-         Graph_v3     2           397.9200              0.7900                   0.4410         9431.5800  123724.0000
+         Graph_v3     2           569.5400              1.1000                   0.6140        24235.6500  518220.0000
      SuTraN (NDA)     2          2928.6400             12.9600                   7.2360           14.6600 1923148.0000
          Graph_v2     5          2541.7800              4.0500                   2.2610        10379.8700  119500.0000
           ED-LSTM     2          1645.9700              0.8400                   0.4690            2.5300  501963.0000
@@ -57,7 +57,7 @@ Oracle-Sequential     1                NaN                 NaN                  
 === Log: BPI_Challenge_2012_A ===
             Model  Runs  Training time (s)  Inference time (s)  Inference / sample (ms)  Testing time (s)     # params
 Oracle-Sequential     1                NaN                 NaN                      NaN               NaN          NaN
-         Graph_v3     2           359.5600              2.7600                   0.2280           16.7800   62032.0000
+         Graph_v3     2           551.5600              4.2400                   0.3500           17.7500  372816.0000
       PDFA-bucket     1             0.0200              0.0900                   0.0070           13.1500          NaN
          Graph_v2     5          2870.6500             26.4500                   2.1860           40.3900   57808.0000
      SuTraN (NDA)     2           892.4300              1.5600                   0.1290            1.9100 1856080.0000
@@ -69,7 +69,7 @@ Oracle-Sequential     1                NaN                 NaN                  
             Model  Runs  Training time (s)  Inference time (s)  Inference / sample (ms)  Testing time (s)     # params
 Oracle-Sequential     1                NaN                 NaN                      NaN               NaN          NaN
          Graph_v2     5          2437.8800             14.6600                   2.2150           24.8700   56883.0000
-         Graph_v3     2           296.9400              1.8600                   0.2810           10.8500   61107.0000
+         Graph_v3     2           504.2400              1.3100                   0.1980           10.2600  369971.0000
       PDFA-bucket     1             0.0100              0.0300                   0.0050            9.4000          NaN
          SEP-LSTM     2           137.7400              0.6000                   0.0910            1.9400   53450.0000
           ED-LSTM     2           219.3500              0.4600                   0.0700            0.6900  405810.0000
@@ -79,8 +79,8 @@ Oracle-Sequential     1                NaN                 NaN                  
 === Log: Sepsis ===
             Model  Runs  Training time (s)  Inference time (s)  Inference / sample (ms)  Testing time (s)     # params
 Oracle-Sequential     1                NaN                 NaN                      NaN               NaN          NaN
-         Graph_v3     2           116.2000              1.0600                   0.5000           32.4400   63900.0000
          Graph_v2     5          1047.2600              5.0800                   2.3950           26.3800   59676.0000
+         Graph_v3     2           154.6400              1.5200                   0.7170           55.3400  378524.0000
      SuTraN (NDA)     2           587.2700              5.2300                   2.4660            5.5900 1857436.0000
           ED-LSTM     2           851.5100              0.5000                   0.2360            0.8700  410139.0000
       PDFA-bucket     1             0.0700              0.0100                   0.0050            3.5400          NaN
