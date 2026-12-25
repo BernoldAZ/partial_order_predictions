@@ -48,7 +48,7 @@ Arguments
 
 Docker
 ------
-    docker run -d --rm -v $(pwd):/workspace --gpus all ml-jupyter-gpu python approach_suffix_v2/run_all_suffix.py --workers 8 --model suffix_v3 --run-ids 1 2
+    docker run -d --rm -v $(pwd):/workspace --gpus all ml-jupyter-gpu python approach_suffix_v2/run_all_suffix.py --workers 8 --model suffix_v3 --run-ids 1 2 3 4 5
 """
 
 import argparse

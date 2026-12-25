@@ -18,7 +18,7 @@ Read them with results_collector.get_suffix_baseline_results(..., po_source="ttn
 
 Run from the baselines/ folder (relative results_per_log/ paths).
 
-docker run -it --rm --init -v $(pwd):/app ppm-sutran-best python3 eval_ttne_partial_order_val.py --workers 20 --chunksize 1
+docker run -d --rm --init -v $(pwd):/app ppm-sutran-best python3 eval_ttne_partial_order_val.py --workers 20 --chunksize 1
 """
 
 import argparse
