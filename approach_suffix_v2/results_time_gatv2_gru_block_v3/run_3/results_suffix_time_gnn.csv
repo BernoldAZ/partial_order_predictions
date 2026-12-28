@@ -1,0 +1,9 @@
+log,model,method,dl_similarity,ges_exact,bo_order_sim,bo_content_f1,bo_combined,ttne_mae_minutes,rrt_mae_minutes,nb_f1,nb_accuracy,nb_tp,nb_fp,nb_fn,nb_tn,nb_macro_precision,nb_macro_recall,nb_macro_f1,nb_majority_class,nb_majority_share,first_step_f1,first_step_accuracy,first_block_f1,mean_pred_blocks,mean_true_blocks,training_time_seconds,inference_time_seconds,evaluation_time_seconds,testing_time_seconds,num_trainable_params
+Sepsis,suffix_gru_block_v3,gatv2_gru_block_v3,,0.510501,0.954335,0.615106,0.587533,,,,,,,,,,,,,,,,0.674085,5.4517,4.9585,240.94,0.38,75.18,75.56,378011
+BPI_Challenge_2012_O,suffix_gru_block_v3,gatv2_gru_block_v3,,0.615892,0.986212,0.678823,0.670808,,,,,,,,,,,,,,,,0.816687,2.1228,2.3019,101.04,1.5,11.79,13.29,369458
+BPI_Challenge_2012_A,suffix_gru_block_v3,gatv2_gru_block_v3,,0.642353,0.991901,0.674557,0.666458,,,,,,,,,,,,,,,,0.771336,1.3823,1.7021,208.93,1.62,17.14,18.75,372303
+BPIC15_1,suffix_gru_block_v3,gatv2_gru_block_v3,,0.206873,0.834492,0.434861,0.33721,,,,,,,,,,,,,,,,0.163153,18.3193,3.5361,279.72,1.39,349.79,351.17,523410
+BPIC15_2,suffix_gru_block_v3,gatv2_gru_block_v3,,0.292692,0.800721,0.451691,0.352438,,,,,,,,,,,,,,,,0.214186,17.9426,3.9798,207.48,0.71,835.92,836.63,521346
+BPIC15_3,suffix_gru_block_v3,gatv2_gru_block_v3,,0.260339,0.821206,0.516982,0.40831,,,,,,,,,,,,,,,,0.211515,18.8115,3.8934,203.39,2.31,1074.22,1076.52,522378
+BPIC15_4,suffix_gru_block_v3,gatv2_gru_block_v3,,0.323536,0.873689,0.484704,0.413515,,,,,,,,,,,,,,,,0.36397,10.7903,3.2209,188.66,0.55,2720.03,2720.58,512548
+BPIC15_5,suffix_gru_block_v3,gatv2_gru_block_v3,,0.263244,0.836898,0.411559,0.335347,,,,,,,,,,,,,,,,0.222689,12.072,3.4902,330.48,0.77,5745.91,5746.68,517707

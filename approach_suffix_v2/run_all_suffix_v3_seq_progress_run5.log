@@ -1,0 +1,64 @@
+[2026-12-26 23:34:33] RUNNING | log=Sepsis
+[2026-12-26 23:34:33] RUNNING | log=BPI_Challenge_2012_A
+[2026-12-26 23:34:34] RUNNING | log=BPI_Challenge_2012_O
+[2026-12-26 23:34:37] RUNNING | log=BPIC15_1
+[2026-12-26 23:34:37] RUNNING | log=BPIC15_2
+[2026-12-26 23:34:37] ERROR | log=BPI_Challenge_2012_A
+    Traceback (most recent call last):
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 324, in _run_one
+        _run_subprocess(_build_code(log_file, log_name, results_dir, model, run_id, use_cpu=False,
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 288, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code 1
+[2026-12-26 23:34:37] RUNNING | log=BPIC15_3
+[2026-12-26 23:34:37] ERROR | log=Sepsis
+    Traceback (most recent call last):
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 324, in _run_one
+        _run_subprocess(_build_code(log_file, log_name, results_dir, model, run_id, use_cpu=False,
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 288, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code 1
+[2026-12-26 23:34:37] RUNNING | log=BPIC15_4
+[2026-12-26 23:34:38] ERROR | log=BPI_Challenge_2012_O
+    Traceback (most recent call last):
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 324, in _run_one
+        _run_subprocess(_build_code(log_file, log_name, results_dir, model, run_id, use_cpu=False,
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 288, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code 1
+[2026-12-26 23:34:38] RUNNING | log=BPIC15_5
+[2026-12-26 23:34:40] ERROR | log=BPIC15_1
+    Traceback (most recent call last):
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 324, in _run_one
+        _run_subprocess(_build_code(log_file, log_name, results_dir, model, run_id, use_cpu=False,
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 288, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code 1
+[2026-12-26 23:34:40] ERROR | log=BPIC15_2
+    Traceback (most recent call last):
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 324, in _run_one
+        _run_subprocess(_build_code(log_file, log_name, results_dir, model, run_id, use_cpu=False,
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 288, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code 1
+[2026-12-26 23:34:40] ERROR | log=BPIC15_4
+    Traceback (most recent call last):
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 324, in _run_one
+        _run_subprocess(_build_code(log_file, log_name, results_dir, model, run_id, use_cpu=False,
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 288, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code 1
+[2026-12-26 23:34:41] ERROR | log=BPIC15_3
+    Traceback (most recent call last):
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 324, in _run_one
+        _run_subprocess(_build_code(log_file, log_name, results_dir, model, run_id, use_cpu=False,
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 288, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code 1
+[2026-12-26 23:34:41] ERROR | log=BPIC15_5
+    Traceback (most recent call last):
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 324, in _run_one
+        _run_subprocess(_build_code(log_file, log_name, results_dir, model, run_id, use_cpu=False,
+      File "/workspace/approach_suffix_v2/run_all_suffix.py", line 288, in _run_subprocess
+        raise RuntimeError(
+    RuntimeError: Subprocess exited with code 1
