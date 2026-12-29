@@ -5,8 +5,5 @@ an automatic  'Case-Length De-Noising' step prior to visualization, as
 performed in the paper. 
 
 The needed functionality is contained within the 
-`pref_suf_plots_functionality.py` module. 
-
-The `pref_suf_plots_utils.py` module contains the helper functions called 
-upon by the main functionality. 
+`pref_suf_plots_utils.py` module. 
 """

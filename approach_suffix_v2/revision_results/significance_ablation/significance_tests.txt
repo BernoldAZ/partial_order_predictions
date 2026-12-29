@@ -1,0 +1,53 @@
+significance_tests.py  mode=revision-ablation  runs=[1, 2, 3, 4, 5]  alpha=0.05
+
+==============================================================================
+REVISION ABLATION  --  POPS v3 vs Set-seq encoder and whole-bucket decoder, Friedman + Nemenyi
+==============================================================================
+
+### metric: GES (higher is better)
+  per-log mean over runs
+  ------------------------------------------------------
+  log                  |   POPS | Set-seq | Whole-bucket
+  ------------------------------------------------------
+  Sepsis               | 0.5313 |  0.5359 |       0.5167
+  BPI_Challenge_2012_A | 0.6463 |  0.6440 |       0.6384
+  BPI_Challenge_2012_O | 0.6684 |  0.6703 |       0.6508
+  BPIC15_1             | 0.2247 |  0.1889 |       0.2210
+  BPIC15_2             | 0.3633 |  0.2725 |       0.2966
+  BPIC15_3             | 0.2485 |  0.1955 |       0.2425
+  BPIC15_4             | 0.3163 |  0.2861 |       0.3105
+  BPIC15_5             | 0.3313 |  0.3065 |       0.2761
+  ------------------------------------------------------
+
+  Friedman (block=log, k=3, n=8): chi2=7.000, p=0.0302
+  average ranks (1=best): POPS=1.250, Set-seq=2.250, Whole-bucket=2.500
+  Nemenyi post-hoc p-values:
+    POPS         Set-seq=0.1122  Whole-bucket=0.03324
+    Set-seq      POPS=0.1122  Whole-bucket=0.8713
+    Whole-bucket POPS=0.03324  Set-seq=0.8713
+  CD diagram -> /workspace/approach_suffix_v2/revision_results/significance_ablation/cd_revision_ablation_ges_exact.png
+
+
+### metric: BOS (higher is better)
+  per-log mean over runs
+  ------------------------------------------------------
+  log                  |   POPS | Set-seq | Whole-bucket
+  ------------------------------------------------------
+  Sepsis               | 0.6173 |  0.6208 |       0.5927
+  BPI_Challenge_2012_A | 0.6698 |  0.6674 |       0.6649
+  BPI_Challenge_2012_O | 0.6826 |  0.6840 |       0.6814
+  BPIC15_1             | 0.3443 |  0.2504 |       0.3396
+  BPIC15_2             | 0.4295 |  0.3100 |       0.3609
+  BPIC15_3             | 0.3886 |  0.3107 |       0.3882
+  BPIC15_4             | 0.4214 |  0.3459 |       0.4028
+  BPIC15_5             | 0.4066 |  0.3634 |       0.3415
+  ------------------------------------------------------
+
+  Friedman (block=log, k=3, n=8): chi2=7.000, p=0.0302
+  average ranks (1=best): POPS=1.250, Set-seq=2.250, Whole-bucket=2.500
+  Nemenyi post-hoc p-values:
+    POPS         Set-seq=0.1122  Whole-bucket=0.03324
+    Set-seq      POPS=0.1122  Whole-bucket=0.8713
+    Whole-bucket POPS=0.03324  Set-seq=0.8713
+  CD diagram -> /workspace/approach_suffix_v2/revision_results/significance_ablation/cd_revision_ablation_bo_combined.png
+

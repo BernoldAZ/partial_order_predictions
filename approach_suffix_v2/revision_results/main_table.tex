@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\caption{BOS and GES per approach and log, mean $\pm$ std over five seeds (the automaton and the sequential oracle are deterministic), best per log in bold (oracle excluded), and average ranks over the logs (lower is better).}
+\label{tab:overallresults}
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccccccc}
+\toprule
+ & \multicolumn{2}{c}{Seq.\ oracle} & \multicolumn{2}{c}{ED-LSTM} & \multicolumn{2}{c}{SEP-LSTM} & \multicolumn{2}{c}{SuTraN} & \multicolumn{2}{c}{Automaton} & \multicolumn{2}{c}{Sets2Sets} & \multicolumn{2}{c}{POPS} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9} \cmidrule(lr){10-11} \cmidrule(lr){12-13} \cmidrule(lr){14-15}
+Log & BOS & GES & BOS & GES & BOS & GES & BOS & GES & BOS & GES & BOS & GES & BOS & GES \\
+\midrule
+BPIC 15.1 & 0.82 & 0.50 & \textbf{0.36}$\pm$0.03 & 0.25$\pm$0.02 & 0.32$\pm$0.05 & \textbf{0.27}$\pm$0.04 & \textbf{0.36}$\pm$0.01 & 0.25$\pm$0.02 & 0.15 & 0.15 & 0.28$\pm$0.01 & 0.23$\pm$0.01 & 0.34$\pm$0.02 & 0.22$\pm$0.02 \\
+BPIC 15.2 & 0.85 & 0.55 & 0.38$\pm$0.01 & 0.31$\pm$0.01 & 0.34$\pm$0.01 & 0.31$\pm$0.01 & 0.31$\pm$0.02 & 0.25$\pm$0.01 & 0.14 & 0.14 & 0.38$\pm$0.05 & 0.33$\pm$0.06 & \textbf{0.43}$\pm$0.02 & \textbf{0.36}$\pm$0.01 \\
+BPIC 15.3 & 0.84 & 0.51 & \textbf{0.41}$\pm$0.02 & 0.27$\pm$0.02 & 0.38$\pm$0.03 & \textbf{0.30}$\pm$0.04 & 0.40$\pm$0.01 & 0.23$\pm$0.03 & 0.16 & 0.15 & 0.29$\pm$0.05 & 0.21$\pm$0.03 & 0.39$\pm$0.03 & 0.25$\pm$0.01 \\
+BPIC 15.4 & 0.84 & 0.56 & 0.34$\pm$0.01 & 0.26$\pm$0.01 & 0.28$\pm$0.02 & 0.26$\pm$0.02 & 0.37$\pm$0.03 & 0.27$\pm$0.02 & 0.17 & 0.17 & 0.33$\pm$0.01 & 0.29$\pm$0.01 & \textbf{0.42}$\pm$0.02 & \textbf{0.32}$\pm$0.01 \\
+BPIC 15.5 & 0.84 & 0.53 & 0.31$\pm$0.02 & 0.23$\pm$0.01 & 0.26$\pm$0.02 & 0.21$\pm$0.02 & 0.37$\pm$0.00 & 0.26$\pm$0.01 & 0.17 & 0.17 & 0.25$\pm$0.02 & 0.22$\pm$0.01 & \textbf{0.41}$\pm$0.01 & \textbf{0.33}$\pm$0.02 \\
+BPIC 12.A & 0.97 & 0.95 & 0.58$\pm$0.02 & 0.56$\pm$0.01 & 0.57$\pm$0.01 & 0.54$\pm$0.01 & 0.59$\pm$0.02 & 0.57$\pm$0.02 & 0.66 & 0.64 & 0.61$\pm$0.02 & 0.53$\pm$0.05 & \textbf{0.67}$\pm$0.00 & \textbf{0.65}$\pm$0.00 \\
+BPIC 12.O & 0.99 & 0.97 & 0.65$\pm$0.00 & 0.64$\pm$0.00 & 0.65$\pm$0.00 & 0.64$\pm$0.00 & 0.64$\pm$0.01 & 0.63$\pm$0.01 & 0.67 & 0.66 & \textbf{0.68}$\pm$0.00 & 0.64$\pm$0.03 & \textbf{0.68}$\pm$0.00 & \textbf{0.67}$\pm$0.00 \\
+Sepsis & 0.96 & 0.81 & 0.55$\pm$0.02 & 0.46$\pm$0.01 & 0.27$\pm$0.03 & 0.30$\pm$0.02 & 0.57$\pm$0.01 & 0.47$\pm$0.02 & 0.44 & 0.34 & 0.42$\pm$0.05 & 0.33$\pm$0.06 & \textbf{0.62}$\pm$0.01 & \textbf{0.53}$\pm$0.01 \\
+\midrule
+Avg.\ rank & -- & -- & 2.88 & 3.25 & 4.75 & 3.75 & 3.13 & 3.38 & 4.88 & 4.75 & 3.75 & 4.13 & \textbf{1.63} & \textbf{1.75} \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}

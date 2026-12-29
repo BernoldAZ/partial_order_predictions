@@ -1,0 +1,52 @@
+table,metric,comparison,test,model_a,model_b,statistic,p_value,n,note
+revision_main,ges_exact,omnibus,friedman,,,11.785714285714278,0.037844936106905015,8,"k=6; avg_ranks: ED-LSTM=3.250, SEP-LSTM=3.750, SuTraN=3.375, PDFA-bucket=4.750, Sets2Sets=4.125, POPS=1.750"
+revision_main,ges_exact,posthoc,nemenyi,ED-LSTM,SEP-LSTM,0.5,0.9947786976074394,,R_ED-LSTM=3.250; R_SEP-LSTM=3.750
+revision_main,ges_exact,posthoc,nemenyi,ED-LSTM,SuTraN,0.125,0.9999940922097149,,R_ED-LSTM=3.250; R_SuTraN=3.375
+revision_main,ges_exact,posthoc,nemenyi,ED-LSTM,PDFA-bucket,1.5,0.5961635097717675,,R_ED-LSTM=3.250; R_PDFA-bucket=4.750
+revision_main,ges_exact,posthoc,nemenyi,ED-LSTM,Sets2Sets,0.875,0.9374091523398105,,R_ED-LSTM=3.250; R_Sets2Sets=4.125
+revision_main,ges_exact,posthoc,nemenyi,ED-LSTM,POPS,1.5,0.5961635097717675,,R_ED-LSTM=3.250; R_POPS=1.750
+revision_main,ges_exact,posthoc,nemenyi,SEP-LSTM,SuTraN,0.375,0.9986732863359874,,R_SEP-LSTM=3.750; R_SuTraN=3.375
+revision_main,ges_exact,posthoc,nemenyi,SEP-LSTM,PDFA-bucket,1.0,0.8937428354087699,,R_SEP-LSTM=3.750; R_PDFA-bucket=4.750
+revision_main,ges_exact,posthoc,nemenyi,SEP-LSTM,Sets2Sets,0.375,0.9986732863359874,,R_SEP-LSTM=3.750; R_Sets2Sets=4.125
+revision_main,ges_exact,posthoc,nemenyi,SEP-LSTM,POPS,2.0,0.2675950272358213,,R_SEP-LSTM=3.750; R_POPS=1.750
+revision_main,ges_exact,posthoc,nemenyi,SuTraN,PDFA-bucket,1.375,0.6835771179333207,,R_SuTraN=3.375; R_PDFA-bucket=4.750
+revision_main,ges_exact,posthoc,nemenyi,SuTraN,Sets2Sets,0.75,0.967277919874327,,R_SuTraN=3.375; R_Sets2Sets=4.125
+revision_main,ges_exact,posthoc,nemenyi,SuTraN,POPS,1.625,0.5069704742501475,,R_SuTraN=3.375; R_POPS=1.750
+revision_main,ges_exact,posthoc,nemenyi,PDFA-bucket,Sets2Sets,0.625,0.9853937870788418,,R_PDFA-bucket=4.750; R_Sets2Sets=4.125
+revision_main,ges_exact,posthoc,nemenyi,PDFA-bucket,POPS,3.0,0.016881821245041673,,R_PDFA-bucket=4.750; R_POPS=1.750; sig
+revision_main,ges_exact,posthoc,nemenyi,Sets2Sets,POPS,2.375,0.11292518554309783,,R_Sets2Sets=4.125; R_POPS=1.750
+revision_main,ges_exact,cd_diagram,cd_diagram,,,,,,/workspace/approach_suffix_v2/revision_results/significance/cd_revision_main_ges_exact.png
+revision_main,bo_combined,omnibus,friedman,,,17.285714285714278,0.003988627134469753,8,"k=6; avg_ranks: ED-LSTM=2.875, SEP-LSTM=4.750, SuTraN=3.125, PDFA-bucket=4.875, Sets2Sets=3.750, POPS=1.625"
+revision_main,bo_combined,posthoc,nemenyi,ED-LSTM,SEP-LSTM,1.875,0.3396167627198454,,R_ED-LSTM=2.875; R_SEP-LSTM=4.750
+revision_main,bo_combined,posthoc,nemenyi,ED-LSTM,SuTraN,0.25,0.9998164773440571,,R_ED-LSTM=2.875; R_SuTraN=3.125
+revision_main,bo_combined,posthoc,nemenyi,ED-LSTM,PDFA-bucket,2.0,0.2675950272358213,,R_ED-LSTM=2.875; R_PDFA-bucket=4.875
+revision_main,bo_combined,posthoc,nemenyi,ED-LSTM,Sets2Sets,0.875,0.9374091523398105,,R_ED-LSTM=2.875; R_Sets2Sets=3.750
+revision_main,bo_combined,posthoc,nemenyi,ED-LSTM,POPS,1.25,0.7647710475991565,,R_ED-LSTM=2.875; R_POPS=1.625
+revision_main,bo_combined,posthoc,nemenyi,SEP-LSTM,SuTraN,1.625,0.5069704742501475,,R_SEP-LSTM=4.750; R_SuTraN=3.125
+revision_main,bo_combined,posthoc,nemenyi,SEP-LSTM,PDFA-bucket,0.125,0.9999940922097149,,R_SEP-LSTM=4.750; R_PDFA-bucket=4.875
+revision_main,bo_combined,posthoc,nemenyi,SEP-LSTM,Sets2Sets,1.0,0.8937428354087699,,R_SEP-LSTM=4.750; R_Sets2Sets=3.750
+revision_main,bo_combined,posthoc,nemenyi,SEP-LSTM,POPS,3.125,0.01081777104401671,,R_SEP-LSTM=4.750; R_POPS=1.625; sig
+revision_main,bo_combined,posthoc,nemenyi,SuTraN,PDFA-bucket,1.75,0.4202637848302485,,R_SuTraN=3.125; R_PDFA-bucket=4.875
+revision_main,bo_combined,posthoc,nemenyi,SuTraN,Sets2Sets,0.625,0.9853937870788418,,R_SuTraN=3.125; R_Sets2Sets=3.750
+revision_main,bo_combined,posthoc,nemenyi,SuTraN,POPS,1.5,0.5961635097717675,,R_SuTraN=3.125; R_POPS=1.625
+revision_main,bo_combined,posthoc,nemenyi,PDFA-bucket,Sets2Sets,1.125,0.8357771478865658,,R_PDFA-bucket=4.875; R_Sets2Sets=3.750
+revision_main,bo_combined,posthoc,nemenyi,PDFA-bucket,POPS,3.25,0.0067904323326226645,,R_PDFA-bucket=4.875; R_POPS=1.625; sig
+revision_main,bo_combined,posthoc,nemenyi,Sets2Sets,POPS,2.125,0.20565662000294072,,R_Sets2Sets=3.750; R_POPS=1.625
+revision_main,bo_combined,cd_diagram,cd_diagram,,,,,,/workspace/approach_suffix_v2/revision_results/significance/cd_revision_main_bo_combined.png
+revision_main,dl_similarity,omnibus,friedman,,,12.785714285714278,0.02547178255379679,8,"k=6; avg_ranks: ED-LSTM=2.500, SEP-LSTM=4.375, SuTraN=3.375, PDFA-bucket=5.000, Sets2Sets=3.500, POPS=2.250"
+revision_main,dl_similarity,posthoc,nemenyi,ED-LSTM,SEP-LSTM,1.875,0.3396167627198454,,R_ED-LSTM=2.500; R_SEP-LSTM=4.375
+revision_main,dl_similarity,posthoc,nemenyi,ED-LSTM,SuTraN,0.875,0.9374091523398105,,R_ED-LSTM=2.500; R_SuTraN=3.375
+revision_main,dl_similarity,posthoc,nemenyi,ED-LSTM,PDFA-bucket,2.5,0.08076319876431526,,R_ED-LSTM=2.500; R_PDFA-bucket=5.000
+revision_main,dl_similarity,posthoc,nemenyi,ED-LSTM,Sets2Sets,1.0,0.8937428354087699,,R_ED-LSTM=2.500; R_Sets2Sets=3.500
+revision_main,dl_similarity,posthoc,nemenyi,ED-LSTM,POPS,0.25,0.9998164773440571,,R_ED-LSTM=2.500; R_POPS=2.250
+revision_main,dl_similarity,posthoc,nemenyi,SEP-LSTM,SuTraN,1.0,0.8937428354087699,,R_SEP-LSTM=4.375; R_SuTraN=3.375
+revision_main,dl_similarity,posthoc,nemenyi,SEP-LSTM,PDFA-bucket,0.625,0.9853937870788418,,R_SEP-LSTM=4.375; R_PDFA-bucket=5.000
+revision_main,dl_similarity,posthoc,nemenyi,SEP-LSTM,Sets2Sets,0.875,0.9374091523398105,,R_SEP-LSTM=4.375; R_Sets2Sets=3.500
+revision_main,dl_similarity,posthoc,nemenyi,SEP-LSTM,POPS,2.125,0.20565662000294072,,R_SEP-LSTM=4.375; R_POPS=2.250
+revision_main,dl_similarity,posthoc,nemenyi,SuTraN,PDFA-bucket,1.625,0.5069704742501475,,R_SuTraN=3.375; R_PDFA-bucket=5.000
+revision_main,dl_similarity,posthoc,nemenyi,SuTraN,Sets2Sets,0.125,0.9999940922097149,,R_SuTraN=3.375; R_Sets2Sets=3.500
+revision_main,dl_similarity,posthoc,nemenyi,SuTraN,POPS,1.125,0.8357771478865658,,R_SuTraN=3.375; R_POPS=2.250
+revision_main,dl_similarity,posthoc,nemenyi,PDFA-bucket,Sets2Sets,1.5,0.5961635097717675,,R_PDFA-bucket=5.000; R_Sets2Sets=3.500
+revision_main,dl_similarity,posthoc,nemenyi,PDFA-bucket,POPS,2.75,0.03858178145610547,,R_PDFA-bucket=5.000; R_POPS=2.250; sig
+revision_main,dl_similarity,posthoc,nemenyi,Sets2Sets,POPS,1.25,0.7647710475991565,,R_Sets2Sets=3.500; R_POPS=2.250
+revision_main,dl_similarity,cd_diagram,cd_diagram,,,,,,/workspace/approach_suffix_v2/revision_results/significance/cd_revision_main_dl_similarity.png

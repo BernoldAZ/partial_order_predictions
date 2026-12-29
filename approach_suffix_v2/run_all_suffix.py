@@ -10,33 +10,27 @@ Safe to re-run after an interruption.
 
 Supported models and their output CSVs
 ---------------------------------------
-  suffix_v2          → results_time_gatv2_gru_nb_v2_actnb/run_N/results_suffix_time_gnn.csv
-  suffix_v2_seq      → results_time_gatv2_seq_gru_nb_v2_actnb/run_N/results_suffix_time_gnn.csv
-  suffix_v2_block    → results_time_gatv2_gru_block_v2/run_N/results_suffix_time_gnn.csv
-  suffix_v2_block_seq → results_time_gatv2_seq_gru_block_v2/run_N/results_suffix_time_gnn.csv
   suffix_v3          → results_time_gatv2_gru_nb_v3_actnb/run_N/results_suffix_time_gnn.csv
   suffix_v3_seq      → results_time_gatv2_seq_gru_nb_v3_actnb/run_N/results_suffix_time_gnn.csv
   suffix_v3_block    → results_time_gatv2_gru_block_v3/run_N/results_suffix_time_gnn.csv
   suffix_v3_block_seq → results_time_gatv2_seq_gru_block_v3/run_N/results_suffix_time_gnn.csv
-  suffix_v2_setseq   → results_time_setseq_gru_nb_v2/run_N/results_suffix_time_gnn.csv
   suffix_v3_setseq   → results_time_setseq_gru_nb_v3/run_N/results_suffix_time_gnn.csv
-  (Set-seq ablations, spec/SPEC-setseq-encoder.md)
-  (v3 = v2 with readout concat(attention pool, sum pool), spec/SPEC-pops-v3.md;
+  (Set-seq ablation, spec/SPEC-setseq-encoder.md)
+  (readout concat(attention pool, sum pool), spec/SPEC-pops-v3.md;
    also writes <log>_predictions.pt)
 
 Usage
 -----
-    python run_all_suffix.py                                                  # suffix_v2, run 1, 1 worker
-    python run_all_suffix.py --workers 4                                      # suffix_v2, run 1, 4 logs in parallel
-    python run_all_suffix.py --model suffix_v2 --run-id 2 --workers 4
+    python run_all_suffix.py                                                  # suffix_v3, run 1, 1 worker
+    python run_all_suffix.py --workers 4                                      # suffix_v3, run 1, 4 logs in parallel
+    python run_all_suffix.py --model suffix_v3 --run-id 2 --workers 4
     python run_all_suffix.py --logs-dir /path/to/logs
     python run_all_suffix.py --run-ids 1 2 3 4 5 --workers 8                   # all runs, one shared pool
 
 Arguments
 -----
-   --model {suffix_v2, suffix_v2_seq, suffix_v2_block, suffix_v2_block_seq,
-            suffix_v3, suffix_v3_seq, suffix_v3_block, suffix_v3_block_seq,
-            suffix_v2_setseq, suffix_v3_setseq}
+   --model {suffix_v3, suffix_v3_seq, suffix_v3_block, suffix_v3_block_seq,
+            suffix_v3_setseq}
    --run-id N            repetition index (1-5)
    --run-ids N [N ...]   run several repetitions with one shared worker pool
    --workers N           event logs trained in parallel
@@ -89,34 +83,6 @@ EVENT_LOGS = [
 # ─────────────────────────────────────────────
 
 MODEL_CONFIGS = {
-    'suffix_v2': {
-        'module':          'approach_suffix_v2.models_v2.run_suffix_v2',
-        'version':         None,
-        'no_log_path':     True,
-        'results_subdir':  'results_time_gatv2_gru_nb_v2_actnb',
-        'csv_file':        'results_suffix_time_gnn.csv',
-    },
-    'suffix_v2_seq': {
-        'module':          'approach_suffix_v2.models_v2.run_suffix_v2_seq',
-        'version':         None,
-        'no_log_path':     True,
-        'results_subdir':  'results_time_gatv2_seq_gru_nb_v2_actnb',
-        'csv_file':        'results_suffix_time_gnn.csv',
-    },
-    'suffix_v2_block': {
-        'module':          'approach_suffix_v2.models_v2.run_suffix_v2_block',
-        'version':         None,
-        'no_log_path':     True,
-        'results_subdir':  'results_time_gatv2_gru_block_v2',
-        'csv_file':        'results_suffix_time_gnn.csv',
-    },
-    'suffix_v2_block_seq': {
-        'module':          'approach_suffix_v2.models_v2.run_suffix_v2_block_seq',
-        'version':         None,
-        'no_log_path':     True,
-        'results_subdir':  'results_time_gatv2_seq_gru_block_v2',
-        'csv_file':        'results_suffix_time_gnn.csv',
-    },
     'suffix_v3': {
         'module':          'approach_suffix_v2.models_v2.run_suffix_v3',
         'version':         None,
@@ -143,13 +109,6 @@ MODEL_CONFIGS = {
         'version':         None,
         'no_log_path':     True,
         'results_subdir':  'results_time_gatv2_seq_gru_block_v3',
-        'csv_file':        'results_suffix_time_gnn.csv',
-    },
-    'suffix_v2_setseq': {
-        'module':          'approach_suffix_v2.models_v2.run_suffix_v2_setseq',
-        'version':         None,
-        'no_log_path':     True,
-        'results_subdir':  'results_time_setseq_gru_nb_v2',
         'csv_file':        'results_suffix_time_gnn.csv',
     },
     'suffix_v3_setseq': {
@@ -336,7 +295,7 @@ def _run_one(log_file, log_name, results_dir, model, run_id, progress_file,
 # Main runner
 # ─────────────────────────────────────────────
 
-def run_all(model='suffix_v2', run_id=1, progress_file=None, logs_dir=None, workers=1,
+def run_all(model='suffix_v3', run_id=1, progress_file=None, logs_dir=None, workers=1,
             do_train=True, do_eval=True, force=False):
     if model not in MODEL_CONFIGS:
         raise ValueError(f"Unknown model {model!r}. Choose from: {list(MODEL_CONFIGS)}")
@@ -384,7 +343,7 @@ def run_all(model='suffix_v2', run_id=1, progress_file=None, logs_dir=None, work
                 print(f"[LOG-FATAL] log={ln}\n{traceback.format_exc()}", flush=True)
 
 
-def run_all_repeats(model='suffix_v2', run_ids=(1, 2, 3, 4, 5), progress_file=None,
+def run_all_repeats(model='suffix_v3', run_ids=(1, 2, 3, 4, 5), progress_file=None,
                     logs_dir=None, workers=1, do_train=True, do_eval=True, force=False):
     """Run `model` on all event logs for every run_id in `run_ids` using a single
     shared thread pool, so exactly `workers` subprocesses stay busy across the
@@ -448,9 +407,9 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--model",
-        default="suffix_v2",
+        default="suffix_v3",
         choices=sorted(MODEL_CONFIGS.keys()),
-        help="Which model to run (default: suffix_v2)",
+        help="Which model to run (default: suffix_v3)",
     )
     parser.add_argument(
         "--run-id",

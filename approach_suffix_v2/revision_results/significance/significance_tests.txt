@@ -1,0 +1,110 @@
+significance_tests.py  mode=revision-main  runs=[1, 2, 3, 4, 5]  alpha=0.05
+
+==============================================================================
+REVISION MAIN  --  POPS v3 vs 5 baselines (TTNE baselines: theta_val), Friedman + Nemenyi
+==============================================================================
+
+### metric: GES (higher is better)
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [Sepsis] ges_exact: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPI_Challenge_2012_A] ges_exact: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPI_Challenge_2012_O] ges_exact: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_1] ges_exact: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_2] ges_exact: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_3] ges_exact: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_4] ges_exact: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_5] ges_exact: missing runs [2, 3, 4, 5]
+  per-log mean over runs
+  -------------------------------------------------------------------------------------
+  log                  | ED-LSTM | SEP-LSTM | SuTraN | PDFA-bucket | Sets2Sets |   POPS
+  -------------------------------------------------------------------------------------
+  Sepsis               |  0.4578 |   0.2973 | 0.4681 |      0.3428 |    0.3343 | 0.5313
+  BPI_Challenge_2012_A |  0.5635 |   0.5391 | 0.5669 |      0.6359 |    0.5259 | 0.6463
+  BPI_Challenge_2012_O |  0.6408 |   0.6386 | 0.6346 |      0.6597 |    0.6370 | 0.6684
+  BPIC15_1             |  0.2544 |   0.2700 | 0.2546 |      0.1533 |    0.2315 | 0.2247
+  BPIC15_2             |  0.3123 |   0.3136 | 0.2518 |      0.1402 |    0.3283 | 0.3633
+  BPIC15_3             |  0.2723 |   0.3021 | 0.2324 |      0.1460 |    0.2054 | 0.2485
+  BPIC15_4             |  0.2643 |   0.2579 | 0.2714 |      0.1715 |    0.2856 | 0.3163
+  BPIC15_5             |  0.2297 |   0.2118 | 0.2578 |      0.1655 |    0.2196 | 0.3313
+  -------------------------------------------------------------------------------------
+
+  Friedman (block=log, k=6, n=8): chi2=11.786, p=0.03784
+  average ranks (1=best): ED-LSTM=3.250, SEP-LSTM=3.750, SuTraN=3.375, PDFA-bucket=4.750, Sets2Sets=4.125, POPS=1.750
+  Nemenyi post-hoc p-values:
+    ED-LSTM      SEP-LSTM=0.9948  SuTraN=1  PDFA-bucket=0.5962  Sets2Sets=0.9374  POPS=0.5962
+    SEP-LSTM     ED-LSTM=0.9948  SuTraN=0.9987  PDFA-bucket=0.8937  Sets2Sets=0.9987  POPS=0.2676
+    SuTraN       ED-LSTM=1  SEP-LSTM=0.9987  PDFA-bucket=0.6836  Sets2Sets=0.9673  POPS=0.507
+    PDFA-bucket  ED-LSTM=0.5962  SEP-LSTM=0.8937  SuTraN=0.6836  Sets2Sets=0.9854  POPS=0.01688
+    Sets2Sets    ED-LSTM=0.9374  SEP-LSTM=0.9987  SuTraN=0.9673  PDFA-bucket=0.9854  POPS=0.1129
+    POPS         ED-LSTM=0.5962  SEP-LSTM=0.2676  SuTraN=0.507  PDFA-bucket=0.01688  Sets2Sets=0.1129
+  CD diagram -> /workspace/approach_suffix_v2/revision_results/significance/cd_revision_main_ges_exact.png
+
+
+### metric: BOS (higher is better)
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [Sepsis] bo_combined: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPI_Challenge_2012_A] bo_combined: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPI_Challenge_2012_O] bo_combined: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_1] bo_combined: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_2] bo_combined: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_3] bo_combined: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_4] bo_combined: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_5] bo_combined: missing runs [2, 3, 4, 5]
+  per-log mean over runs
+  -------------------------------------------------------------------------------------
+  log                  | ED-LSTM | SEP-LSTM | SuTraN | PDFA-bucket | Sets2Sets |   POPS
+  -------------------------------------------------------------------------------------
+  Sepsis               |  0.5532 |   0.2665 | 0.5656 |      0.4400 |    0.4195 | 0.6173
+  BPI_Challenge_2012_A |  0.5805 |   0.5741 | 0.5874 |      0.6588 |    0.6056 | 0.6698
+  BPI_Challenge_2012_O |  0.6520 |   0.6509 | 0.6449 |      0.6727 |    0.6828 | 0.6826
+  BPIC15_1             |  0.3618 |   0.3230 | 0.3583 |      0.1538 |    0.2779 | 0.3443
+  BPIC15_2             |  0.3769 |   0.3428 | 0.3109 |      0.1415 |    0.3836 | 0.4295
+  BPIC15_3             |  0.4059 |   0.3806 | 0.4004 |      0.1558 |    0.2915 | 0.3886
+  BPIC15_4             |  0.3435 |   0.2812 | 0.3716 |      0.1726 |    0.3321 | 0.4214
+  BPIC15_5             |  0.3080 |   0.2605 | 0.3690 |      0.1703 |    0.2545 | 0.4066
+  -------------------------------------------------------------------------------------
+
+  Friedman (block=log, k=6, n=8): chi2=17.286, p=0.003989
+  average ranks (1=best): ED-LSTM=2.875, SEP-LSTM=4.750, SuTraN=3.125, PDFA-bucket=4.875, Sets2Sets=3.750, POPS=1.625
+  Nemenyi post-hoc p-values:
+    ED-LSTM      SEP-LSTM=0.3396  SuTraN=0.9998  PDFA-bucket=0.2676  Sets2Sets=0.9374  POPS=0.7648
+    SEP-LSTM     ED-LSTM=0.3396  SuTraN=0.507  PDFA-bucket=1  Sets2Sets=0.8937  POPS=0.01082
+    SuTraN       ED-LSTM=0.9998  SEP-LSTM=0.507  PDFA-bucket=0.4203  Sets2Sets=0.9854  POPS=0.5962
+    PDFA-bucket  ED-LSTM=0.2676  SEP-LSTM=1  SuTraN=0.4203  Sets2Sets=0.8358  POPS=0.00679
+    Sets2Sets    ED-LSTM=0.9374  SEP-LSTM=0.8937  SuTraN=0.9854  PDFA-bucket=0.8358  POPS=0.2057
+    POPS         ED-LSTM=0.7648  SEP-LSTM=0.01082  SuTraN=0.5962  PDFA-bucket=0.00679  Sets2Sets=0.2057
+  CD diagram -> /workspace/approach_suffix_v2/revision_results/significance/cd_revision_main_bo_combined.png
+
+
+### metric: DLS (higher is better)
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [Sepsis] DL sim: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPI_Challenge_2012_A] DL sim: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPI_Challenge_2012_O] DL sim: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_1] DL sim: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_2] DL sim: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_3] DL sim: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_4] DL sim: missing runs [2, 3, 4, 5]
+  WARNING PDFA_BUCKET_results/averaged_results.pkl [BPIC15_5] DL sim: missing runs [2, 3, 4, 5]
+  per-log mean over runs
+  -------------------------------------------------------------------------------------
+  log                  | ED-LSTM | SEP-LSTM | SuTraN | PDFA-bucket | Sets2Sets |   POPS
+  -------------------------------------------------------------------------------------
+  Sepsis               |  0.4695 |   0.2443 | 0.4691 |      0.3530 |    0.3455 | 0.4875
+  BPI_Challenge_2012_A |  0.6151 |   0.5555 | 0.6076 |      0.6226 |    0.5395 | 0.6244
+  BPI_Challenge_2012_O |  0.6425 |   0.6410 | 0.6417 |      0.6316 |    0.6232 | 0.6404
+  BPIC15_1             |  0.1898 |   0.1775 | 0.1867 |      0.1522 |    0.1963 | 0.1757
+  BPIC15_2             |  0.2218 |   0.2202 | 0.1474 |      0.1329 |    0.3056 | 0.2629
+  BPIC15_3             |  0.2162 |   0.2159 | 0.1801 |      0.1439 |    0.1981 | 0.2117
+  BPIC15_4             |  0.2068 |   0.1885 | 0.2157 |      0.1698 |    0.2324 | 0.2441
+  BPIC15_5             |  0.1636 |   0.1410 | 0.2088 |      0.1580 |    0.1703 | 0.2294
+  -------------------------------------------------------------------------------------
+
+  Friedman (block=log, k=6, n=8): chi2=12.786, p=0.02547
+  average ranks (1=best): ED-LSTM=2.500, SEP-LSTM=4.375, SuTraN=3.375, PDFA-bucket=5.000, Sets2Sets=3.500, POPS=2.250
+  Nemenyi post-hoc p-values:
+    ED-LSTM      SEP-LSTM=0.3396  SuTraN=0.9374  PDFA-bucket=0.08076  Sets2Sets=0.8937  POPS=0.9998
+    SEP-LSTM     ED-LSTM=0.3396  SuTraN=0.8937  PDFA-bucket=0.9854  Sets2Sets=0.9374  POPS=0.2057
+    SuTraN       ED-LSTM=0.9374  SEP-LSTM=0.8937  PDFA-bucket=0.507  Sets2Sets=1  POPS=0.8358
+    PDFA-bucket  ED-LSTM=0.08076  SEP-LSTM=0.9854  SuTraN=0.507  Sets2Sets=0.5962  POPS=0.03858
+    Sets2Sets    ED-LSTM=0.8937  SEP-LSTM=0.9374  SuTraN=1  PDFA-bucket=0.5962  POPS=0.7648
+    POPS         ED-LSTM=0.9998  SEP-LSTM=0.2057  SuTraN=0.8358  PDFA-bucket=0.03858  Sets2Sets=0.7648
+  CD diagram -> /workspace/approach_suffix_v2/revision_results/significance/cd_revision_main_dl_similarity.png
+

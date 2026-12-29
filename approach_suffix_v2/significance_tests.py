@@ -3,33 +3,29 @@
 Every comparison runs a Friedman test across the 8 logs (block = log, one
 seed-averaged mean score per (log, model)) and, if it is significant, a Nemenyi
 post-hoc with a critical-difference diagram. With only 2 models (e.g.
-ablation-decoder) Friedman is undefined in scipy and reduces to the two-sided
+one ablation) Friedman is undefined in scipy and reduces to the two-sided
 sign test across the logs, which is run instead (no Nemenyi / CD diagram).
 
-  main              POG vs the baselines SEP-LSTM, ED-LSTM, SuTraN (NDA) on
-                    GES, BOS and DLS. The baselines' GES / BOS are those of the
-                    TTNE-derived partial order (po_ttne_results.pkl, see
-                    baselines/eval_ttne_partial_order.py).
-  ablation-input    input-format ablation on GES, BOS and DLS. Variants:
-                    Graph, Seq, GraphFlip, GraphRandom, SeqFlip, SeqRandom;
-                    pick a subset with --input-variants (default: all six).
-  ablation-decoder  event-wise new-block decoder (NB) vs block decoder (Block),
-                    graph input, on GES and BOS (the block decoder has no DLS).
-  all               main + ablation-input + ablation-decoder.
+  revision-main     revision main table (spec/SPEC-results-analysis.md V2): POPS v3
+                    vs ED-LSTM, SEP-LSTM, SuTraN (NDA), PDFA-bucket, Sets2Sets on
+                    GES, BOS and DLS. TTNE baselines' GES / BOS with the threshold
+                    calibrated on validation (po_ttne_val_results.pkl); PDFA-bucket
+                    and Sets2Sets predict buckets natively (averaged_results.pkl).
+  revision-ablation POPS v3 vs its two ablations (Set-seq encoder, whole-bucket
+                    decoder) on GES and BOS (the whole-bucket decoder has no DLS).
 
 Run from the repo root, e.g.
 
-    python significance_tests.py all
-    python approach_suffix_v2/significance_tests.py ablation-input --input-variants Graph,Seq,GraphFlip
+    python approach_suffix_v2/significance_tests.py revision-main --out-dir approach_suffix_v2/revision_results/significance
 
 Data sources (per log, mean over the runs found on disk):
     own variants   <subdir>/run_N/results_suffix_time_gnn[_<tag>].csv
                    columns dl_similarity / ges_exact / bo_combined
     baselines      <baselines_root>/<log>/<DIR>_runN/TEST_SET_RESULTS/
                    averaged_results.pkl ('DL sim') and
-                   po_ttne_results.pkl ('ges_exact', 'bo_combined')
+                   po_ttne_val_results.pkl ('ges_exact', 'bo_combined')
 
-Outputs (into --out-dir, default approach_suffix_v2/significance_tests/):
+Outputs (into --out-dir):
     significance_tests.txt          box tables for every section that ran
     significance_tests.csv          tidy long format, one row per test
     cd_<table>_<metric>.png         critical-difference diagram (if Friedman p < alpha)
@@ -55,43 +51,37 @@ LOGS = [
     "BPIC15_1", "BPIC15_2", "BPIC15_3", "BPIC15_4", "BPIC15_5",
 ]
 
-POG_SUB = "approach_suffix_v2/results_time_gatv2_gru_nb_v2_actnb"
-SEQ_SUB = "approach_suffix_v2/results_time_gatv2_seq_gru_nb_v2_actnb"
-BLOCK_SUB = "approach_suffix_v2/results_time_gatv2_gru_block_v2"
 OWN_CSV = "results_suffix_time_gnn.csv"
 BASELINES_ROOT_DEFAULT = "baselines/results_per_log"
-
-POG_NAME = "POG"
-
-# display name -> result-dir base under <baselines_root>/<log>/
-BASELINES = [
-    ("SEP-LSTM", "SEP_LSTM_results"),
-    ("ED-LSTM", "ED_LSTM_results"),
-    ("SuTraN", "SUTRAN_NDA_results"),
-]
-
-# name -> (results subdir, csv file)
-INPUT_VARIANTS = {
-    "Graph": (POG_SUB, OWN_CSV),
-    "Seq": (SEQ_SUB, OWN_CSV),
-    #"GraphFlip": (POG_SUB, "results_suffix_time_gnn_prefixflip.csv"),
-    #"GraphRandom": (POG_SUB, "results_suffix_time_gnn_prefixrandom.csv"),
-    "SeqFlip": (SEQ_SUB, "results_suffix_time_gnn_prefixflip.csv"),
-    #"SeqRandom": (SEQ_SUB, "results_suffix_time_gnn_prefixrandom.csv"),
-}
-DECODER_VARIANTS = {
-    "NB": (POG_SUB, OWN_CSV),
-    "Block": (BLOCK_SUB, OWN_CSV),
-}
 
 # metric key -> label; all higher-is-better
 METRICS = {"ges_exact": "GES", "bo_combined": "BOS", "dl_similarity": "DLS"}
 
-# metric key -> (baseline result file, key in it)
-_BASELINE_SRC = {
+# revision-main: POPS v3 and the five baselines of the revision
+REV_POPS_SUB = "approach_suffix_v2/results_time_gatv2_gru_nb_v3_actnb"
+REV_TTNE_BASELINES = [
+    ("ED-LSTM", "ED_LSTM_results"),
+    ("SEP-LSTM", "SEP_LSTM_results"),
+    ("SuTraN", "SUTRAN_NDA_results"),
+]
+REV_NATIVE_BASELINES = [
+    ("PDFA-bucket", "PDFA_BUCKET_results"),
+    ("Sets2Sets", "SETS2SETS_results"),
+]
+REV_ABLATION_VARIANTS = {
+    "POPS": (REV_POPS_SUB, OWN_CSV),
+    "Set-seq": ("approach_suffix_v2/results_time_setseq_gru_nb_v3", OWN_CSV),
+    "Whole-bucket": ("approach_suffix_v2/results_time_gatv2_gru_block_v3", OWN_CSV),
+}
+_REV_TTNE_SRC = {
     "dl_similarity": ("averaged_results.pkl", "DL sim"),
-    "ges_exact": ("po_ttne_results.pkl", "ges_exact"),
-    "bo_combined": ("po_ttne_results.pkl", "bo_combined"),
+    "ges_exact": ("po_ttne_val_results.pkl", "ges_exact"),
+    "bo_combined": ("po_ttne_val_results.pkl", "bo_combined"),
+}
+_REV_NATIVE_SRC = {
+    "dl_similarity": ("averaged_results.pkl", "DL sim"),
+    "ges_exact": ("averaged_results.pkl", "ges_exact"),
+    "bo_combined": ("averaged_results.pkl", "bo_combined"),
 }
 
 CSV_FIELDS = [
@@ -185,8 +175,8 @@ def own_mean(ctx, sub, csv_file, log, metric):
     return float(np.mean(vals)) if vals else float("nan")
 
 
-def baseline_mean(ctx, dir_base, log, metric):
-    fname, key = _BASELINE_SRC[metric]
+def baseline_mean(ctx, dir_base, log, metric, src):
+    fname, key = src[metric]
     vals, missing = [], []
     for rn in ctx.runs:
         path = os.path.join(_resolve(ctx.baselines_root), log,
@@ -332,27 +322,25 @@ def _bind(models, metric):
     return [(name, lambda log, fn=fn: fn(log, metric)) for name, fn in models]
 
 
-def mode_main(ctx, ap):
-    _header(ctx, "MAIN  --  POG vs baselines (GES/BOS from TTNE partial order), Friedman + Nemenyi")
-    models = _own_models(ctx, {POG_NAME: (POG_SUB, OWN_CSV)}) + [
-        (disp, lambda log, m, b=base: baseline_mean(ctx, b, log, m))
-        for disp, base in BASELINES]
+def mode_revision_main(ctx, ap):
+    _header(ctx, "REVISION MAIN  --  POPS v3 vs 5 baselines (TTNE baselines: theta_val), "
+                 "Friedman + Nemenyi")
+    models = [
+        (disp, lambda log, m, b=base: baseline_mean(ctx, b, log, m, _REV_TTNE_SRC))
+        for disp, base in REV_TTNE_BASELINES] + [
+        (disp, lambda log, m, b=base: baseline_mean(ctx, b, log, m, _REV_NATIVE_SRC))
+        for disp, base in REV_NATIVE_BASELINES] + _own_models(
+        ctx, {"POPS": (REV_POPS_SUB, OWN_CSV)})
     for metric in METRICS:
-        _friedman_table(ctx, ap, "main", metric, _bind(models, metric))
+        _friedman_table(ctx, ap, "revision_main", metric, _bind(models, metric))
 
 
-def mode_ablation_input(ctx, ap):
-    _header(ctx, f"ABLATION INPUT  --  {', '.join(ctx.input_variants)}, Friedman + Nemenyi")
-    models = _own_models(ctx, {n: INPUT_VARIANTS[n] for n in ctx.input_variants})
-    for metric in METRICS:
-        _friedman_table(ctx, ap, "ablation_input", metric, _bind(models, metric))
-
-
-def mode_ablation_decoder(ctx, ap):
-    _header(ctx, "ABLATION DECODER  --  NB vs Block (graph input), Friedman + Nemenyi")
-    models = _own_models(ctx, DECODER_VARIANTS)
+def mode_revision_ablation(ctx, ap):
+    _header(ctx, "REVISION ABLATION  --  POPS v3 vs Set-seq encoder and whole-bucket decoder, "
+                 "Friedman + Nemenyi")
+    models = _own_models(ctx, REV_ABLATION_VARIANTS)
     for metric in ("ges_exact", "bo_combined"):
-        _friedman_table(ctx, ap, "ablation_decoder", metric, _bind(models, metric))
+        _friedman_table(ctx, ap, "revision_ablation", metric, _bind(models, metric))
 
 
 # ── Entry point ──────────────────────────────────────────────────────────────
@@ -364,28 +352,19 @@ class Ctx:
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["main", "ablation-input", "ablation-decoder", "all"])
+    ap.add_argument("mode", choices=["revision-main", "revision-ablation"])
     ap.add_argument("--runs", default="1,2,3,4,5",
                     help="comma list of run numbers to seed-average (default 1,2,3,4,5)")
     ap.add_argument("--run", type=int, default=None,
                     help="use only this single run (overrides --runs)")
     ap.add_argument("--alpha", type=float, default=0.05)
-    ap.add_argument("--input-variants", default=",".join(INPUT_VARIANTS),
-                    help=f"comma list of ablation-input variants, from "
-                         f"{', '.join(INPUT_VARIANTS)} (default: all)")
     ap.add_argument("--baselines-root", default=BASELINES_ROOT_DEFAULT)
-    ap.add_argument("--out-dir", default="approach_suffix_v2/significance_tests")
+    ap.add_argument("--out-dir", required=True)
     args = ap.parse_args()
 
     ctx = Ctx()
     ctx.runs = [args.run] if args.run is not None else _parse_runs(args.runs)
     ctx.alpha = args.alpha
-    ctx.input_variants = [v.strip() for v in args.input_variants.split(",") if v.strip()]
-    unknown = [v for v in ctx.input_variants if v not in INPUT_VARIANTS]
-    if unknown:
-        ap.error(f"unknown --input-variants {unknown}; choose from {list(INPUT_VARIANTS)}")
-    if len(ctx.input_variants) < 2:
-        ap.error("--input-variants needs at least 2 variants")
     ctx.baselines_root = args.baselines_root
     ctx.out_dir = _resolve(args.out_dir)
     os.makedirs(ctx.out_dir, exist_ok=True)
@@ -396,11 +375,8 @@ def main():
     ctx.emit(f"significance_tests.py  mode={args.mode}  runs={ctx.runs}  alpha={ctx.alpha}")
     ctx.emit("")
 
-    modes = {"main": [mode_main], "ablation-input": [mode_ablation_input],
-             "ablation-decoder": [mode_ablation_decoder],
-             "all": [mode_main, mode_ablation_input, mode_ablation_decoder]}
-    for fn in modes[args.mode]:
-        fn(ctx, ap)
+    modes = {"revision-main": mode_revision_main, "revision-ablation": mode_revision_ablation}
+    modes[args.mode](ctx, ap)
 
     txt_path = os.path.join(ctx.out_dir, "significance_tests.txt")
     csv_path = os.path.join(ctx.out_dir, "significance_tests.csv")

@@ -58,3 +58,6 @@ CMD ["jupyter", "lab", "--ip=0.0.0.0", "--port=8887", "--no-browser", "--allow-r
 
 # docker build -t ml-jupyter-gpu .
 # docker run -it --rm --gpus all -p 8887:8887 -v $(pwd):/workspace ml-jupyter-gpu
+
+# PowerShell
+# docker run -it --rm -p 8887:8887 -v "${PWD}:/workspace" ml-jupyter-gpu

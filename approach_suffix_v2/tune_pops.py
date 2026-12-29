@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-"""Hyperparameter tuning of POPS: one configuration per version, shared by all event
+"""Hyperparameter tuning of POPS: one configuration, shared by all event
 logs (spec/SPEC-pops-tuning.md; same protocol as baselines/tune_baselines.py).
 
-Only the graph variant of each version is tuned (suffix_v2, suffix_v3); the other
-variants of a version (seq, block, block_seq, setseq) reuse its selected configuration.
+Only the graph variant (suffix_v3) is tuned; the other variants (seq, block, block_seq,
+setseq) reuse its selected configuration.
 Per model, a fixed list of configurations (config 0 = the current constants of the run
 script, the others sampled from the grid) is trained on every log with seed TUNING_SEED
 for TUNING_EPOCHS epochs, and the best checkpoint (epoch rule of the run script) is
@@ -54,7 +54,7 @@ from run_all_suffix import EVENT_LOGS, MODEL_CONFIGS  # noqa: E402
 # Protocol
 # ---------------------------------------------------------------------------
 
-MODELS = ["suffix_v2", "suffix_v3"]        # graph variant of each version
+MODELS = ["suffix_v3"]        # graph variant
 SEARCH_SPACE = {
     "d_model": [32, 64, 128],
     "n_gnn_layers": [1, 2, 3],

@@ -1,0 +1,17 @@
+\begin{table}[t]
+\caption{Effect of reversing the order of tied prefix events: reordered test samples and, among these, changed predictions (\%) / BOS between original and new predictions. BPIC 15: mean over its five logs. All other approaches are unaffected by construction.}
+\label{tab:instability_compact}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Log & Reord.\ (\%) & ED-LSTM & SEP-LSTM & SuTraN \\
+\midrule
+BPIC 15 & 89.0 & 90.3 / 0.48 & 89.0 / 0.51 & 53.9 / 0.92 \\
+BPIC 12.A & 5.8 & 0.3 / 1.00 & 0.0 / 1.00 & 0.1 / 1.00 \\
+BPIC 12.O & 29.3 & 8.3 / 0.99 & 22.2 / 0.85 & 4.8 / 0.98 \\
+Sepsis & 70.0 & 47.3 / 0.84 & 32.7 / 0.90 & 5.3 / 0.99 \\
+\bottomrule
+\end{tabular}
+\end{table}

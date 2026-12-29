@@ -1,0 +1,11 @@
+table,metric,comparison,test,model_a,model_b,statistic,p_value,n,note
+revision_ablation,ges_exact,omnibus,friedman,,,7.0,0.0301973834223185,8,"k=3; avg_ranks: POPS=1.250, Set-seq=2.250, Whole-bucket=2.500"
+revision_ablation,ges_exact,posthoc,nemenyi,POPS,Set-seq,1.0,0.11218311427809735,,R_POPS=1.250; R_Set-seq=2.250
+revision_ablation,ges_exact,posthoc,nemenyi,POPS,Whole-bucket,1.25,0.03324180346949901,,R_POPS=1.250; R_Whole-bucket=2.500; sig
+revision_ablation,ges_exact,posthoc,nemenyi,Set-seq,Whole-bucket,0.25,0.8713081045015412,,R_Set-seq=2.250; R_Whole-bucket=2.500
+revision_ablation,ges_exact,cd_diagram,cd_diagram,,,,,,/workspace/approach_suffix_v2/revision_results/significance_ablation/cd_revision_ablation_ges_exact.png
+revision_ablation,bo_combined,omnibus,friedman,,,7.0,0.0301973834223185,8,"k=3; avg_ranks: POPS=1.250, Set-seq=2.250, Whole-bucket=2.500"
+revision_ablation,bo_combined,posthoc,nemenyi,POPS,Set-seq,1.0,0.11218311427809735,,R_POPS=1.250; R_Set-seq=2.250
+revision_ablation,bo_combined,posthoc,nemenyi,POPS,Whole-bucket,1.25,0.03324180346949901,,R_POPS=1.250; R_Whole-bucket=2.500; sig
+revision_ablation,bo_combined,posthoc,nemenyi,Set-seq,Whole-bucket,0.25,0.8713081045015412,,R_Set-seq=2.250; R_Whole-bucket=2.500
+revision_ablation,bo_combined,cd_diagram,cd_diagram,,,,,,/workspace/approach_suffix_v2/revision_results/significance_ablation/cd_revision_ablation_bo_combined.png

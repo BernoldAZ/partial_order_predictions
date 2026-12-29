@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\caption{BOS between the predictions for the normal and the reordered prefix, on the test samples whose prefix was reordered, flip / random, mean $\pm$ std over seeds.}
+\label{tab:instability_bos_between}
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+ & Reordered &  &  &  & Automaton, \\
+Log & samples (\%) & ED-LSTM & SEP-LSTM & SuTraN & Sets2Sets, POPS \\
+\midrule
+BPIC 15.1 & 89.0 / 88.7 & 0.53$\pm$0.08 / 0.60$\pm$0.06 & 0.50$\pm$0.09 / 0.59$\pm$0.04 & 0.88$\pm$0.01 / 0.89$\pm$0.01 & 1.00 / 1.00 \\
+BPIC 15.2 & 90.3 / 90.3 & 0.47$\pm$0.04 / 0.56$\pm$0.02 & 0.47$\pm$0.02 / 0.53$\pm$0.03 & 0.96$\pm$0.03 / 0.96$\pm$0.03 & 1.00 / 1.00 \\
+BPIC 15.3 & 88.9 / 88.1 & 0.55$\pm$0.04 / 0.64$\pm$0.03 & 0.53$\pm$0.05 / 0.60$\pm$0.05 & 0.94$\pm$0.02 / 0.95$\pm$0.01 & 1.00 / 1.00 \\
+BPIC 15.4 & 89.1 / 89.1 & 0.39$\pm$0.08 / 0.51$\pm$0.05 & 0.46$\pm$0.07 / 0.55$\pm$0.04 & 0.90$\pm$0.03 / 0.90$\pm$0.03 & 1.00 / 1.00 \\
+BPIC 15.5 & 87.8 / 87.7 & 0.46$\pm$0.09 / 0.54$\pm$0.07 & 0.57$\pm$0.03 / 0.65$\pm$0.02 & 0.90$\pm$0.01 / 0.91$\pm$0.02 & 1.00 / 1.00 \\
+BPIC 12.A & 5.8 / 4.2 & 1.00$\pm$0.00 / 1.00$\pm$0.00 & 1.00$\pm$0.00 / 1.00$\pm$0.00 & 1.00$\pm$0.00 / 1.00$\pm$0.00 & 1.00 / 1.00 \\
+BPIC 12.O & 29.3 / 17.1 & 0.99$\pm$0.01 / 0.99$\pm$0.01 & 0.85$\pm$0.08 / 0.86$\pm$0.07 & 0.98$\pm$0.03 / 0.98$\pm$0.03 & 1.00 / 1.00 \\
+Sepsis & 70.0 / 60.7 & 0.84$\pm$0.03 / 0.88$\pm$0.02 & 0.90$\pm$0.02 / 0.93$\pm$0.03 & 0.99$\pm$0.01 / 0.99$\pm$0.01 & 1.00 / 1.00 \\
+\midrule
+Average & & 0.65 / 0.71 & 0.66 / 0.71 & 0.94 / 0.95 & 1.00 / 1.00 \\
+\bottomrule
+\end{tabular}
+}
+\par\smallskip\raggedright\footnotesize Automaton, Sets2Sets, and POPS: unaffected by construction, as their input has no order within a bucket.
+\end{table*}

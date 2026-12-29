@@ -1,0 +1,2 @@
+log,n_train,n_val,device,workers,train_s,val_s,epoch_s,est_150_epochs_h,error
+Sepsis,,,,2,,,,,exit code 1: FileNotFoundError: [Errno 2] No such file or directory: '/app/results_per_log/Sepsis/aston_data.pkl'

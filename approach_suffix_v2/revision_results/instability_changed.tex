@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\caption{Share of changed predictions (\%) on the test samples whose prefix was reordered, flip / random, mean $\pm$ std over seeds.}
+\label{tab:instability_changed}
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+ & Reordered &  &  &  & Automaton, \\
+Log & samples (\%) & ED-LSTM & SEP-LSTM & SuTraN & Sets2Sets, POPS \\
+\midrule
+BPIC 15.1 & 89.0 / 88.7 & 88.2$\pm$4.4 / 85.9$\pm$4.5 & 86.1$\pm$3.0 / 80.5$\pm$2.4 & 57.4$\pm$5.3 / 54.7$\pm$4.8 & 0.0 / 0.0 \\
+BPIC 15.2 & 90.3 / 90.3 & 88.3$\pm$3.1 / 85.8$\pm$2.5 & 87.2$\pm$1.5 / 83.4$\pm$2.0 & 37.9$\pm$15.8 / 35.5$\pm$15.5 & 0.0 / 0.0 \\
+BPIC 15.3 & 88.9 / 88.1 & 87.9$\pm$7.9 / 84.4$\pm$7.0 & 89.8$\pm$2.7 / 80.2$\pm$5.1 & 54.8$\pm$9.7 / 48.6$\pm$7.4 & 0.0 / 0.0 \\
+BPIC 15.4 & 89.1 / 89.1 & 92.0$\pm$1.8 / 90.9$\pm$2.0 & 91.5$\pm$2.5 / 85.9$\pm$1.9 & 59.0$\pm$6.4 / 55.3$\pm$4.3 & 0.0 / 0.0 \\
+BPIC 15.5 & 87.8 / 87.7 & 95.1$\pm$1.9 / 93.2$\pm$2.1 & 90.3$\pm$3.2 / 84.0$\pm$1.5 & 60.3$\pm$5.4 / 56.6$\pm$4.5 & 0.0 / 0.0 \\
+BPIC 12.A & 5.8 / 4.2 & 0.3$\pm$0.3 / 0.1$\pm$0.1 & 0.0$\pm$0.0 / 0.0$\pm$0.0 & 0.1$\pm$0.1 / 0.0$\pm$0.0 & 0.0 / 0.0 \\
+BPIC 12.O & 29.3 / 17.1 & 8.3$\pm$5.9 / 8.1$\pm$5.4 & 22.2$\pm$10.6 / 20.8$\pm$10.0 & 4.8$\pm$5.9 / 4.5$\pm$4.8 & 0.0 / 0.0 \\
+Sepsis & 70.0 / 60.7 & 47.3$\pm$3.4 / 38.5$\pm$2.8 & 32.7$\pm$6.5 / 27.4$\pm$4.7 & 5.3$\pm$3.2 / 3.5$\pm$2.1 & 0.0 / 0.0 \\
+\midrule
+Average & & 63.4 / 60.9 & 62.5 / 57.8 & 35.0 / 32.4 & 0.0 / 0.0 \\
+\bottomrule
+\end{tabular}
+}
+\par\smallskip\raggedright\footnotesize Automaton, Sets2Sets, and POPS: unaffected by construction, as their input has no order within a bucket.
+\end{table*}

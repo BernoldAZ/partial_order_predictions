@@ -1,0 +1,18 @@
+\begin{table}[t]
+\caption{Ablation study of POPS with a set-sequence (Set-seq) encoder or a whole-bucket decoder. Notation as in \autoref{tab:overallresults_compact}.}
+\label{tab:ablation_compact}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcclccl}
+\toprule
+ & \multicolumn{3}{c}{BOS} & \multicolumn{3}{c}{GES} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+Variant & Mean & Rank & W/L & Mean & Rank & W/L \\
+\midrule
+POPS & \textbf{0.50} & \textbf{1.25} & -- & \textbf{0.42} & \textbf{1.25} & -- \\
+Set-seq encoder & 0.44 & 2.25 & 6/2 & 0.39 & 2.25 & 6/2 \\
+Whole-bucket decoder & 0.47 & 2.50 & 8/0$^\dagger$ & 0.39 & 2.50 & 8/0$^\dagger$ \\
+\bottomrule
+\end{tabular}
+\end{table}

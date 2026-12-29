@@ -8,7 +8,7 @@ Usage (from the project root)
     python approach_suffix_v2/models_v2/run_oracle_sequential.py
 
 Reads results_per_log/<log_name>/test_graphdataset.pt (same test set as
-run_suffix_v2.py) and writes one row per log to
+run_suffix_v3.py) and writes one row per log to
 results_oracle_sequential/run_1/results_suffix_time_gnn.csv, plus the
 per-length dicts <log_name>_{prefix,suffix}_length_results_dict.pkl.
 
@@ -62,7 +62,7 @@ def run(log_name, pool):
 
     ges, bo_order, bo_content, bo_comb = zip(*pool.map(_score_sample, args_list, chunksize=4))
 
-    # Per-length dicts, same layout and file names as run_suffix_v2.py:
+    # Per-length dicts, same layout and file names as run_suffix_v3.py:
     # [dl, rrt, count, ges, bo_order, bo_content, bo_combined]
     for lens, tag in ((pref_lens, 'prefix'), (suf_lens, 'suffix')):
         groups = {}

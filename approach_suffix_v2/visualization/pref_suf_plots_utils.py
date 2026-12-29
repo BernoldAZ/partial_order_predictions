@@ -20,6 +20,18 @@ _BASELINE_PATHS = {
     #'BEST':         'BEST_results',
 }
 
+# Baselines that predict buckets natively: GES/BOS from their own per-sample files
+# (whatever po_source is); they save no prefix/suffix lengths, which are taken from
+# a _BASELINE_PATHS run of the same log (same test samples, same order).
+# Included only when named in `baselines_to_include`.
+_NATIVE_PO_PATHS = {
+    'PDFA_bucket':  'PDFA_BUCKET_results',
+    'Sets2Sets':    'SETS2SETS_results',
+}
+
+# po_source -> partial-order result file of the TTNE baselines
+_PO_FILES = {'ttne': 'po_ttne_results.pkl', 'ttne_val': 'po_ttne_val_results.pkl'}
+
 CONFIG_STRING = {'SEP_LSTM' : 'SEP-LSTM',
                 'CRTP_LSTM' : 'CRTP-LSTM',
                 #'CRTP_LSTM_DA' : 'CRTP-LSTM',
@@ -27,6 +39,8 @@ CONFIG_STRING = {'SEP_LSTM' : 'SEP-LSTM',
                 'SuTraN' : 'SuTraN',
                 #'SuTraN_DA' : 'SuTraN',
                 'BEST' : 'BEST',
+                'PDFA_bucket' : 'Automaton',
+                'Sets2Sets' : 'Sets2Sets',
                 'GATv2_GRU' : 'POPS (Ours)',
                 'Oracle_Seq' : 'Sequential Oracle'}
 CONFIG_STYLES = {
@@ -37,6 +51,8 @@ CONFIG_STYLES = {
     'SEP_LSTM': ('#d62728', '--'),
     'ED_LSTM': ('#ff7f0e', '--'),
     'BEST': ('#8c564b', ':'),
+    'PDFA_bucket': ('#e377c2', '-.'),
+    'Sets2Sets': ('#9467bd', '-.'),
     'GATv2_GRU': ('#1f77b4', '-'),
     'Oracle_Seq': ('black', ':'),
 }
@@ -582,32 +598,39 @@ def get_subset_bool(pref_len_tensor,
 # Combined loading and plotting
 # ---------------------------------------------------------------------------
 
-def _baseline_po_dicts(res_path, po_source):
+def _baseline_po_dicts(res_path, po_source, len_path=None):
     """Per-length DLS/GES/BOS dicts of one baseline run, built from per-sample scores.
 
     DLS always comes from dam_lev_similarity.pt (it does not depend on the partial order).
-    po_source='total': GES/BOS of the total-order suffix (ges_per_sample.pt, bo_per_sample.pt).
-    po_source='ttne':  GES/BOS of the TTNE-derived partial order (po_ttne_results.pkl).
+    po_source='total':    GES/BOS of the total-order suffix (ges_per_sample.pt, bo_per_sample.pt).
+    po_source='ttne':     GES/BOS of the TTNE-derived partial order (po_ttne_results.pkl).
+    po_source='ttne_val': same, threshold calibrated on validation (po_ttne_val_results.pkl).
+    For the native bucket predictors (_NATIVE_PO_PATHS) pass po_source='total' (their
+    ges_per_sample.pt / bo_per_sample.pt are their own partial order) and `len_path`,
+    the TEST_SET_RESULTS dir of a run that saved pref_len.pt / suf_len.pt.
 
     Suffix lengths exclude the END token (suf_len.pt includes it), matching the
     approach's per-length dicts. Values follow the approach's layout
     [dl, rrt, count, ges, bo_order, bo_content, bo_combined] with only dl, count,
     ges and bo_combined filled in. Returns (None, None) if a file is missing.
     """
-    paths = [os.path.join(res_path, f) for f in ('pref_len.pt', 'suf_len.pt', 'dam_lev_similarity.pt')]
+    len_path = len_path or res_path
+    paths = [os.path.join(len_path, 'pref_len.pt'), os.path.join(len_path, 'suf_len.pt'),
+             os.path.join(res_path, 'dam_lev_similarity.pt')]
     if po_source == 'total':
         paths += [os.path.join(res_path, f) for f in ('ges_per_sample.pt', 'bo_per_sample.pt')]
     else:
-        paths += [os.path.join(res_path, 'po_ttne_results.pkl')]
+        paths += [os.path.join(res_path, _PO_FILES[po_source])]
     if not all(os.path.isfile(p) for p in paths):
         return None, None
 
-    pref_len = torch.load(paths[0], weights_only=True).tolist()
-    suf_len = (torch.load(paths[1], weights_only=True) - 1).tolist()
+    pref_len = torch.load(paths[0], map_location='cpu', weights_only=True).tolist()
+    suf_len = (torch.load(paths[1], map_location='cpu', weights_only=True) - 1).tolist()
     dls = torch.load(paths[2], map_location='cpu', weights_only=True).tolist()
+    assert len(pref_len) == len(suf_len) == len(dls), f'{res_path}: per-sample lengths differ from {len_path}'
     if po_source == 'total':
-        ges = torch.load(paths[3], weights_only=True).tolist()
-        bos = torch.load(paths[4], weights_only=True)['bo_combined'].tolist()
+        ges = torch.load(paths[3], map_location='cpu', weights_only=True).tolist()
+        bos = torch.load(paths[4], map_location='cpu', weights_only=True)['bo_combined'].tolist()
     else:
         with open(paths[3], 'rb') as f:
             per_sample = pickle.load(f)['per_sample']
@@ -658,12 +681,21 @@ def _load_model_dicts_for_log(
 
     prefix_dicts, suffix_dicts, model_keys = [], [], []
 
+    log_dir = os.path.join(baselines_root, 'results_per_log', log_name)
     for key in baselines_to_include:
-        result_dir = _BASELINE_PATHS[key]
-        runs = [_baseline_po_dicts(os.path.join(baselines_root, 'results_per_log', log_name,
-                                                f'{result_dir}_run{r}', 'TEST_SET_RESULTS'),
-                                   po_source)
-                for r in run_ids]
+        if key in _NATIVE_PO_PATHS:
+            # lengths from any TTNE-baseline run of this log (same test samples)
+            len_path = next((p for p in (os.path.join(log_dir, f'{d}_run{r}', 'TEST_SET_RESULTS')
+                                         for d in _BASELINE_PATHS.values() for r in run_ids)
+                             if os.path.isfile(os.path.join(p, 'suf_len.pt'))), None)
+            runs = [_baseline_po_dicts(os.path.join(log_dir, f'{_NATIVE_PO_PATHS[key]}_run{r}', 'TEST_SET_RESULTS'),
+                                       'total', len_path)
+                    for r in run_ids] if len_path else []
+        else:
+            result_dir = _BASELINE_PATHS[key]
+            runs = [_baseline_po_dicts(os.path.join(log_dir, f'{result_dir}_run{r}', 'TEST_SET_RESULTS'),
+                                       po_source)
+                    for r in run_ids]
         runs = [r for r in runs if r[0] is not None]
         pref_avg = _average_run_dicts([p for p, _ in runs])
         suf_avg  = _average_run_dicts([s for _, s in runs])
@@ -800,12 +832,15 @@ def plot_all_logs(
     run_ids : tuple of int
         Run IDs to look for. Missing runs are silently skipped.
     baselines_to_include : list of str or None
-        Subset of _BASELINE_PATHS keys to include. None = all of them.
+        Subset of _BASELINE_PATHS / _NATIVE_PO_PATHS keys to include.
+        None = all _BASELINE_PATHS keys.
     po_source : str
         Partial order the baselines' GES/BOS are computed on: 'total'
-        (predicted suffix as a total order) or 'ttne' (concurrent blocks
-        derived from the predicted TTNE, see eval_ttne_partial_order.py).
-        DLS is the same for both.
+        (predicted suffix as a total order), 'ttne' (concurrent blocks
+        derived from the predicted TTNE, see eval_ttne_partial_order.py) or
+        'ttne_val' (same, threshold calibrated on validation, see
+        eval_ttne_partial_order_val.py). DLS is the same for all three.
+        Native bucket predictors (_NATIVE_PO_PATHS) always use their own.
     oracle_results_base : str or None
         Path to the Oracle-Sequential results directory (e.g.
         .../approach_suffix_v2/results_oracle_sequential/). None = no oracle.
@@ -816,8 +851,8 @@ def plot_all_logs(
             raise ValueError(f"metric must be one of {list(METRIC_CONFIG)}, got {m!r}")
     if length_axis not in ('prefix', 'suffix', 'both'):
         raise ValueError(f"length_axis must be one of 'prefix', 'suffix', 'both', got {length_axis!r}")
-    if po_source not in ('total', 'ttne'):
-        raise ValueError(f"po_source must be one of 'total', 'ttne', got {po_source!r}")
+    if po_source not in ('total', 'ttne', 'ttne_val'):
+        raise ValueError(f"po_source must be one of 'total', 'ttne', 'ttne_val', got {po_source!r}")
 
     columns = []
     for m in metrics:

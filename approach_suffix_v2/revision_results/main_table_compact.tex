@@ -1,0 +1,23 @@
+\begin{table}[t]
+\caption{Mean score, average rank (lower is better), and wins/losses of POPS against each approach (W/L) over the eight logs. Best in bold, oracle excluded. $^\dagger$: significantly different from POPS (Nemenyi test).}
+\label{tab:overallresults_compact}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}lcclcclccl@{}}
+\toprule
+ & \multicolumn{3}{c}{BOS} & \multicolumn{3}{c}{GES} & \multicolumn{3}{c}{DLS} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(l){8-10}
+Approach & Mean & Rank & W/L & Mean & Rank & W/L & Mean & Rank & W/L \\
+\midrule
+ED-LSTM & 0.45 & 2.88 & 6/2 & 0.37 & 3.25 & 6/2 & 0.34 & 2.50 & 5/3 \\
+SEP-LSTM & 0.38 & 4.75 & 8/0$^\dagger$ & 0.35 & 3.75 & 6/2 & 0.30 & 4.38 & 5/3 \\
+SuTraN & 0.45 & 3.13 & 6/2 & 0.37 & 3.38 & 7/1 & 0.33 & 3.38 & 6/2 \\
+Automaton & 0.32 & 4.88 & 8/0$^\dagger$ & 0.30 & 4.75 & 8/0$^\dagger$ & 0.30 & 5.00 & 8/0$^\dagger$ \\
+Sets2Sets & 0.41 & 3.75 & 7/1 & 0.35 & 4.13 & 7/1 & 0.33 & 3.50 & 6/2 \\
+POPS & \textbf{0.50} & \textbf{1.63} & -- & \textbf{0.42} & \textbf{1.75} & -- & \textbf{0.36} & \textbf{2.25} & -- \\
+\midrule
+Seq.\ oracle & 0.89 & -- & -- & 0.67 & -- & -- & 1.00 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

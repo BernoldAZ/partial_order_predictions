@@ -1,41 +1,54 @@
 # Partial-Order Suffix Prediction
 
 Predictive process monitoring for event logs with **partial orders**: events in a case that share
-a timestamp form a concurrent block. Our approach (**POPS**) encodes the prefix as a block graph
+a timestamp form a concurrent block (bucket). Our approach (**POPS**) encodes the prefix as a block graph
 (GATv2 encoder) and decodes the suffix event by event with a GRU. Each step predicts the activity
 and a *new-block* bit, so the predicted suffix is itself a partial order.
 
-We compare POPS against the suffix-prediction baselines SEP-LSTM, ED-LSTM and SuTraN (NDA), plus an
-Oracle-Sequential reference point. All of them use the same splits and the same metric code.
+POPS (model version **v3**, `suffix_v3`) is compared against the suffix-prediction baselines
+**SEP-LSTM, ED-LSTM, SuTraN (NDA), PDFA-bucket and Sets2Sets**, plus an Oracle-Sequential reference
+point. All of them use the same splits and the same metric code.
+
+**Contents**
+
+- [Repository layout](#repository-layout) · [Event logs](#event-logs) · [Metrics](#metrics)
+- [Pipeline overview](#pipeline-overview): every step in order, on one page
+- [0. Docker](#0-docker)
+- [1. Preprocessing](#1-preprocessing)
+- [2. POPS](#2-pops)
+- [3. Baselines](#3-baselines)
+- [4. Show the results](#4-show-the-results)
+- [5. Hyperparameter tuning (optional)](#5-hyperparameter-tuning-optional)
+- [6. Log statistics](#6-log-statistics)
 
 ## Repository layout
 
 ```
 partial_order_predictions/
-├── dockerfile                 # image "ml-jupyter-gpu"  (approach, results, statistics)
-├── requirements.txt
-├── evaluate_suffix.ipynb      # results tables, ablation tables, plots, metric example
-├── Check_logs.ipynb           # exploratory statistics on concurrency in the logs
+├── dockerfile                 # image "ml-jupyter-gpu"  (POPS, results, statistics)
+├── evaluate_suffix.ipynb      # all results of the paper: metric example, comparison, significance, instability, plots
+├── Check_logs.ipynb           # statistics on concurrency in event logs
 ├── approach_suffix_v2/        # our approach (POPS)
 │   ├── Logs/                  # raw event logs (.xes / .xes.gz)
-│   ├── Generate_splits.ipynb  # preprocessing of the approach
+│   ├── Generate_splits.ipynb  # preprocessing for POPS
 │   ├── data_creation/         # graph / sequence dataset builders (+ Preprocessing/)
-│   ├── models_v2/             # models, train/eval scripts, metrics, oracle
-│   ├── run_all_suffix.py      # train + evaluate a variant on all logs, 5 runs
-│   ├── run_eval_flipped.py    # ablation: evaluate on prefix-flipped test sets
-│   ├── run_eval_random.py     # ablation: evaluate on prefix-shuffled test sets
-│   ├── generate_baseline_results.py   # main results table
-│   ├── generate_ablation_results.py   # ablation tables
+│   ├── models_v2/             # models (v3), run scripts, metrics, oracle
+│   ├── run_all_suffix.py      # train + evaluate POPS on all logs, several seeds
+│   ├── tune_pops.py           # hyperparameter tuning
+│   ├── generate_revision_results.py   # main table, suffix-length figure, instability table
+│   ├── generate_baseline_results.py   # per-log mean ± std tables, scalability
 │   └── significance_tests.py          # Friedman + Nemenyi / CD diagrams
 └── baselines/
     ├── dockerfile             # image "ppm-sutran-best"  (baselines)
-    ├── requirements.txt
     ├── Logs/                  # raw event logs (same files as approach_suffix_v2/Logs)
-    ├── run_evaluate_suffix_baselines.ipynb  # preprocessing of the baselines
     ├── create_general_data.py # preprocessing (SuTraN pipeline)
-    ├── run_all_suffix_baselines.py          # train + evaluate all baselines on all logs, 5 runs
-    ├── eval_ttne_partial_order.py           # partial order from predicted TTNE -> GES / BOS
-    └── SuTraN/, LSTM_seq2seq/, OneStepAheadBenchmarks/, ...  # model code
+    ├── run_all_suffix_baselines.py      # train + evaluate all baselines on all logs
+    ├── eval_ttne_partial_order_val.py   # buckets from predicted TTNE (theta on validation) -> GES / BOS
+    ├── create_perturbed_test_data.py    # test sets with reversed / shuffled tied prefix events
+    ├── eval_instability.py              # perturbation test -> instability_summary.csv
+    ├── tune_baselines.py, select_best_configs.py   # hyperparameter tuning
+    ├── TRAIN_EVAL_<MODEL>.py            # one entry point per baseline
+    └── SuTraN/, LSTM_seq2seq/, OneStepAheadBenchmarks/, AUTOMATA/, SETS2SETS/, ...  # model code
 ```
 
 ## Event logs
@@ -61,44 +74,92 @@ excluded from every metric**: both suffixes are cut at their first END token.
 - **BOS**: bucket-order similarity, i.e. the Kendall distance with penalty ½ on the shared activity occurrences (*BOS order*), multiplied by the content F1 (*BOS content*).
 - **DLS**: normalised Damerau-Levenshtein similarity of the activity sequences.
 
-The metric code is `partial_order_metrics.py`, and the same file is used in both folders. The baselines predict
-a total order, so we derive their blocks from the predicted time-till-next-event (see
-[Run the baselines](#4-run-the-baselines)).
+The metric code is `partial_order_metrics.py`, and the same file is used in both folders.
+
+SEP-LSTM, ED-LSTM and SuTraN predict a total order plus the time till the next event (TTNE). Their
+buckets are derived from the predicted TTNE: suffix event *j* joins the bucket of event *j−1* when its
+predicted TTNE is ≤ θ. θ is the *q*-quantile of the model's predicted **validation** TTNEs, where *q* is
+the share of tied events in the training suffixes, so no test data is used to choose θ
+([step 3c](#3c-buckets-from-the-predicted-ttne-θ-on-validation)). PDFA-bucket and Sets2Sets predict buckets directly.
 
 ---
 
-## 1. Docker and Jupyter
+## Pipeline overview
 
-You need two images. Both expose JupyterLab on port 8887. On PowerShell, write `${PWD}` instead of `$(pwd)`.
+Each step below is explained in its own section. Run them in this order. Commands marked **P** run in
+the POPS image from the repository root; commands marked **B** run in the baselines image from inside
+`baselines/` (see [0. Docker](#0-docker)).
 
-### `ml-jupyter-gpu`: approach, results, statistics
+| # | Step | Image | Command |
+|---|------|-------|---------|
+| 1a | POPS preprocessing | P | `cd approach_suffix_v2 && python -c "from data_creation.create_graph_data import run_all_logs; run_all_logs('Logs', 'split_summary.csv')"` |
+| 1b | Baselines preprocessing | B | `python3 -c "from create_general_data import run_all_logs; run_all_logs('Logs/', 'split_summary_sutran_best.csv')"` |
+| 2a | Train + evaluate POPS, 5 seeds | P | `python approach_suffix_v2/run_all_suffix.py --model suffix_v3 --run-ids 1 2 3 4 5 --workers 8` |
+| 2b | Oracle-Sequential | P | `python approach_suffix_v2/models_v2/run_oracle_sequential.py` |
+| 3a | Train + evaluate baselines, 5 seeds | B | `python3 run_all_suffix_baselines.py --run-ids 1 2 3 4 5 --workers 8` |
+| 3b | Validation predictions | B | `python3 run_all_suffix_baselines.py --run-ids 1 2 3 4 5 --workers 8 --eval-split val` |
+| 3c | θ on validation → GES / BOS | B | `python3 eval_ttne_partial_order_val.py --workers 20 --chunksize 1` |
+| 3d | Perturbed test sets | B | `python3 create_perturbed_test_data.py` |
+| 3e | Evaluate on reversed prefixes | B | `python3 run_all_suffix_baselines.py --run-ids 1 2 3 4 5 --workers 8 --test-variant prefixflip` |
+| 3f | Evaluate on shuffled prefixes | B | `python3 run_all_suffix_baselines.py --run-ids 1 2 3 4 5 --workers 8 --test-variant prefixrandom` |
+| 3g | Instability | B | `python3 eval_instability.py --workers 20` |
+| 4a | Main table, figure, instability table | P | `python approach_suffix_v2/generate_revision_results.py` |
+| 4b | Significance tests | P | `python approach_suffix_v2/significance_tests.py revision-main --out-dir approach_suffix_v2/revision_results/significance` |
+| 4c | Notebook | P | `evaluate_suffix.ipynb` |
 
-Built from the root `dockerfile` (PyTorch 2.4, CUDA 12.4, PyTorch Geometric). Build and run it from the
-**repository root**:
+Steps 2 and 3 are independent and can run at the same time (they write to different folders).
+Steps 3b–3g need the trained models of step 3a. Step 4 needs steps 2 and 3.
+
+All runners skip combinations whose result already exists, so an interrupted run can simply be
+started again with the same command.
+
+---
+
+## 0. Docker
+
+There are two images. Both expose JupyterLab on port 8887.
+
+| Image | Built from | Used for | Mount | Working dir |
+|-------|-----------|----------|-------|-------------|
+| `ml-jupyter-gpu` | root `dockerfile` (PyTorch 2.4, CUDA 12.4, PyG) | POPS, results, statistics | repo root → `/workspace` | repo root |
+| `ppm-sutran-best` | `baselines/dockerfile` (PyTorch 2.1, CUDA 11.8) | baselines | `baselines/` → `/app` | `baselines/` |
+
+**Build** (once):
 
 ```bash
+# from the repository root
 docker build -t ml-jupyter-gpu .
-
-# JupyterLab on http://localhost:8887
-docker run -it --rm --gpus all -p 8887:8887 -v $(pwd):/workspace ml-jupyter-gpu
-
-# or run a single script
-docker run -it --rm --gpus all -v $(pwd):/workspace ml-jupyter-gpu python approach_suffix_v2/run_all_suffix.py --help
+cd baselines && docker build -t ppm-sutran-best . && cd ..
 ```
 
-### `ppm-sutran-best`: baselines
-
-Built from `baselines/dockerfile` (CUDA 11.8, PyTorch 2.1). Build and run it from **inside `baselines/`**:
+**Open a shell in a container.** All commands in this README are written as they are typed inside
+such a shell.
 
 ```bash
+# POPS shell: start from the repository root
+docker run -it --rm --init --gpus all -v $(pwd):/workspace -w /workspace ml-jupyter-gpu bash
+
+# Baselines shell: start from inside baselines/
 cd baselines
-docker build -t ppm-sutran-best .
+docker run -it --rm --init --gpus all -v $(pwd):/app -w /app ppm-sutran-best bash
+```
 
-# JupyterLab on http://localhost:8887
-docker run -it --rm --gpus all -p 127.0.0.1:8887:8887 -v $(pwd):/app ppm-sutran-best
+- Always pass `--init`. pm4py crashes when Python runs as process 1 in the container.
+- On PowerShell, write `${PWD}` instead of `$(pwd)`.
+- Without a GPU, leave out `--gpus all`. Everything runs on the CPU, but training is very slow.
+- For long jobs, run the command detached instead of in a shell, e.g.
+  `docker run -d --rm --init --gpus all -v $(pwd):/app -w /app ppm-sutran-best python3 run_all_suffix_baselines.py --run-ids 1 2 3 4 5 --workers 8`.
+  The runners write progress logs (`run_all_suffix_progress_run<N>.log` in `baselines/`,
+  `run_all_suffix_*_progress_run<N>.log` in `approach_suffix_v2/`).
 
-# or run a single script
-docker run -it --rm --gpus all -v $(pwd):/app ppm-sutran-best python3 run_all_suffix_baselines.py --help
+**JupyterLab** (for the notebooks):
+
+```bash
+# from the repository root -> http://localhost:8887
+docker run -it --rm --init --gpus all -p 8887:8887 -v $(pwd):/workspace ml-jupyter-gpu
+
+# from inside baselines/ -> http://localhost:8887
+docker run -it --rm --init --gpus all -p 127.0.0.1:8887:8887 -v $(pwd):/app ppm-sutran-best
 ```
 
 Inside JupyterLab, open a notebook and run its cells from top to bottom. Each notebook already uses
@@ -106,7 +167,7 @@ the working directory its paths expect.
 
 ---
 
-## 2. Preprocessing
+## 1. Preprocessing
 
 Both sides use the same SuTraN preprocessing pipeline with the same defaults:
 
@@ -117,56 +178,66 @@ Both sides use the same SuTraN preprocessing pipeline with the same defaults:
 
 So the train / validation / test partitions are identical.
 
-### Approach (`ml-jupyter-gpu`)
+### 1a. POPS (P)
 
-Open `approach_suffix_v2/Generate_splits.ipynb` and run:
+Either open `approach_suffix_v2/Generate_splits.ipynb` and run the cell *Graph input*, or run the same
+call from a POPS shell:
 
-| Cell | Output in `approach_suffix_v2/results_per_log/<log>/` | Needed for |
-|------|-------------------------------------------------------|------------|
-| *Graph input* | `{train,val,test}_graphdataset.pt`, summary `split_summary.csv` | main approach, decoder ablation |
-| *Sequential* | `{train,val,test}_seqgraphdataset.pt`, `split_summary_seq.csv` | input ablation |
-| *Sequential prefix random order* | `test_seqgraphdataset_prefixrandom.pt` | input ablation |
-| *Sequential prefix flipped order* | `test_seqgraphdataset_prefixflip.pt` | input ablation |
+```bash
+cd approach_suffix_v2
+python -c "from data_creation.create_graph_data import run_all_logs; run_all_logs('Logs', 'split_summary.csv')"
+cd ..
+```
 
-### Baselines (`ppm-sutran-best`)
+It writes `{train,val,test}_graphdataset.pt` and `tss_index.txt` to
+`approach_suffix_v2/results_per_log/<log>/`, used by POPS and the oracle.
 
-Open `baselines/run_evaluate_suffix_baselines.ipynb` and run the cell *Preproses all datasets sutran*.
-It writes the tensors to `baselines/results_per_log/<log>/` and the summary to
-`split_summary_sutran_best.csv`. You can skip this step: `run_all_suffix_baselines.py` builds any missing
-datasets itself before training.
+### 1b. Baselines (B)
+
+Either run the cell *Preproses all datasets sutran* of `baselines/run_evaluate_suffix_baselines.ipynb`,
+or from a baselines shell:
+
+```bash
+python3 -c "from create_general_data import run_all_logs; run_all_logs('Logs/', 'split_summary_sutran_best.csv')"
+```
+
+It writes the tensors and `tss_index.txt` to `baselines/results_per_log/<log>/`. You can also skip this
+step: `run_all_suffix_baselines.py` builds the missing datasets itself before training.
 
 **Check:** `approach_suffix_v2/split_summary.csv` and `baselines/split_summary_sutran_best.csv`
 must report the same `n_train / train_pairs / n_val / val_pairs / n_test / test_pairs` per log.
 
 ---
 
-## 3. Run the approach (POPS)
+## 2. POPS
 
-In `ml-jupyter-gpu`, from the repository root:
+### 2a. Train and evaluate (P)
 
 ```bash
-python approach_suffix_v2/run_all_suffix.py --model suffix_v2 --run-ids 1 2 3 4 5 --workers 8
+python approach_suffix_v2/run_all_suffix.py --model suffix_v3 --run-ids 1 2 3 4 5 --workers 8
 ```
 
 - Each log runs in its own subprocess. If a log runs out of GPU memory, it is retried on the CPU.
 - Run *N* uses random seed *N*.
-- Results go to `approach_suffix_v2/results_time_gatv2_gru_nb_v2_actnb/run_N/`:
-  - `results_suffix_time_gnn.csv`: one row per log
-  - the trained model `<log>_gatv2_gru_nb_v2_actnb.pt`
-  - per-sample metrics `<log>_per_sample_metrics.pt`
-  - per prefix/suffix-length dicts
-- Logs that already have a result are skipped, so an interrupted run can simply be restarted.
+- Model selection and early stopping use the validation BOS. The hyperparameters are the tuned ones
+  (written into the run scripts, see [§5](#5-hyperparameter-tuning-optional)).
+- Results go to `approach_suffix_v2/results_time_gatv2_gru_nb_v3_actnb/run_N/`:
+  - `results_suffix_time_gnn.csv`: one row per log (GES, BOS, DLS, …, training and inference time)
+  - the trained model, the predictions `<log>_predictions.pt`, the per-sample metrics
+    `<log>_per_sample_metrics.pt` and the per prefix/suffix-length dicts
 
 | Flag | Effect |
 |------|--------|
-| `--model` | `suffix_v2` (POPS), `suffix_v2_seq`, `suffix_v2_block`, `suffix_v2_block_seq` |
-| `--run-ids 1 2 3 4 5` | several repetitions with one shared worker pool (`--run-id N` for one) |
+| `--model` | `suffix_v3` (POPS) |
+| `--run-ids 1 2 3 4 5` | several seeds with one shared worker pool (`--run-id N` for one) |
 | `--workers N` | logs trained in parallel |
 | `--no-train` | load the saved model instead of training |
 | `--no-eval` | only time the inference (writes `inference_times.csv`) |
 | `--force` | re-evaluate even if a result exists (implies `--no-train`) |
 
-**Oracle-Sequential** is a reference point. It predicts every activity correctly, but places each event in its own block.
+### 2b. Oracle-Sequential (P)
+
+A reference point. It predicts every activity correctly, but places each event in its own block.
 It needs no training:
 
 ```bash
@@ -176,111 +247,187 @@ python approach_suffix_v2/models_v2/run_oracle_sequential.py
 
 ---
 
-## 4. Run the baselines
+## 3. Baselines
 
-In `ppm-sutran-best`, from inside `baselines/`:
+All commands in a baselines shell, inside `baselines/`. The baselines that run are listed in `MODELS` at
+the top of `run_all_suffix_baselines.py`: SuTraN (NDA), ED-LSTM, SEP-LSTM, PDFA-bucket and Sets2Sets.
+(SuTraN (DA), CRTP-LSTM, BEST and ASTON are commented out and are not part of the results.)
+
+### 3a. Train and evaluate
 
 ```bash
-# 1. train + evaluate every model on every log, 5 repetitions (seed = run id)
 python3 run_all_suffix_baselines.py --run-ids 1 2 3 4 5 --workers 8
-
-# 2. derive the partial order from the predicted TTNE and compute GES / BOS
-python3 eval_ttne_partial_order.py --workers 10 --chunksize 1
 ```
 
-- Step 1 writes `results_per_log/<log>/<MODEL>_results_runN/TEST_SET_RESULTS/`, including
-  `averaged_results.pkl` (with `'DL sim'`) and the decoded predictions. The flags `--no-train`,
-  `--no-eval` and `--force` work as for the approach.
-- Step 2 builds the baselines' blocks: suffix event *j* joins the block of event *j−1* when its predicted TTNE is ≤ *X*.
-  - *X* is rate-matched per log, model and run: it is the *q*-quantile of the predicted test TTNEs, where *q* is the fraction of concurrent events in the training suffixes. No test labels are used.
-  - It writes `po_ttne_results.pkl` next to each run and the summary `po_ttne_summary.csv`.
-  - Optional: `python3 eval_ttne_partial_order_zero.py` compares this threshold with a fixed threshold *X = 0* (`po_ttne_zero_vs_theta.csv`).
+- Writes `results_per_log/<log>/<MODEL>_results_runN/TEST_SET_RESULTS/`, with `averaged_results.pkl`
+  and the decoded predictions.
+- Run *N* uses seed *N*. PDFA-bucket is deterministic, so it only runs for run 1.
+- The flags `--run-id`, `--workers`, `--no-train`, `--no-eval` and `--force` work as for POPS.
 
-The comparison uses **SEP-LSTM, ED-LSTM and SuTraN (NDA)**. The scripts also contain SuTraN (DA),
-BEST, CRTP-LSTM and ASTON (`create_aston_data.py`, `TRAIN_EVAL_ASTON.py`). These are not part of the reported results.
+### 3b. Validation predictions
+
+Loads each trained TTNE model (SuTraN, ED-LSTM, SEP-LSTM) and writes its validation predictions to
+`<MODEL>_results_runN/VAL_SET_RESULTS/`. The other models are skipped.
+
+```bash
+python3 run_all_suffix_baselines.py --run-ids 1 2 3 4 5 --workers 8 --eval-split val
+```
+
+### 3c. Buckets from the predicted TTNE (θ on validation)
+
+```bash
+python3 eval_ttne_partial_order_val.py --workers 20 --chunksize 1
+```
+
+- Computes θ from the validation predictions (step 3b), builds the buckets of the test predictions and
+  scores GES and BOS.
+- Writes `TEST_SET_RESULTS/po_ttne_val_results.pkl` per run and the summary `po_ttne_val_summary.csv`.
+  These are the baseline GES / BOS values of the main table.
+
+Optional θ sensitivity sweep, not used in the main table:
+
+```bash
+python3 eval_ttne_theta_sweep.py --workers 20   # θ sensitivity grid -> theta_sweep.csv (add --metrics bos,ges for GES, slow)
+```
+
+### 3d–3g. Perturbation test (reversed and shuffled tied events)
+
+Does the prediction change when only the order of tied events in the test prefix changes? The trained
+models are evaluated again on two perturbed copies of the test set: tied events reversed (`prefixflip`)
+or randomly shuffled with seed 42 (`prefixrandom`). The perturbation is applied after the prefix/suffix
+cut, so samples and labels are unchanged.
+
+```bash
+# 3d. build test_tensordataset_prefixflip.pt / _prefixrandom.pt per log
+python3 create_perturbed_test_data.py
+
+# 3e / 3f. evaluate the trained models -> TEST_SET_RESULTS_prefixflip/, TEST_SET_RESULTS_prefixrandom/
+python3 run_all_suffix_baselines.py --run-ids 1 2 3 4 5 --workers 8 --test-variant prefixflip
+python3 run_all_suffix_baselines.py --run-ids 1 2 3 4 5 --workers 8 --test-variant prefixrandom
+
+# 3g. compare normal vs. perturbed predictions -> instability_summary.csv
+python3 eval_instability.py --workers 20
+```
+
+- Only SuTraN, ED-LSTM and SEP-LSTM are evaluated. PDFA-bucket, Sets2Sets and POPS read a bucket as a
+  set, so their instability is 0 by construction.
+- `eval_instability.py` needs steps 3b, 3e and 3f. It buckets the predictions with θ from validation,
+  as in step 3c.
 
 ---
 
-## 5. Ablation tests
+## 4. Show the results
 
-All ablations run in `ml-jupyter-gpu`, from the repository root. They reuse the same 5 runs.
+Everything here reads the result files of steps 2 and 3 and trains nothing. Missing runs, models or logs are
+reported and skipped, so the scripts also work on a partial set of seeds.
 
-**Input structure.** The decoder is the same and only the prefix encoding changes. The variants are block graph (POPS), sequential chain, and sequential chain with the
-within-block order of the prefix reversed or randomly shuffled. The prefix is changed only on the test set, after the
-prefix/suffix cut, so the labels are unchanged.
+The quickest way to see all results of the paper is the notebook `evaluate_suffix.ipynb` ([4c](#4c-notebook-evaluate_suffixipynb-p-jupyterlab-from-the-repository-root)).
+It runs the significance tests of 4b and writes the instability tables of 4a; the main table and the
+suffix-length figure of 4a (`main_table.tex`, `ges_bos_5_logs.pdf`) come only from the command in 4a.
 
-```bash
-python approach_suffix_v2/run_all_suffix.py   --model suffix_v2_seq --run-ids 1 2 3 4 5 --workers 8
-python approach_suffix_v2/run_eval_flipped.py --model suffix_v2_seq_prefixflip   --workers 8
-python approach_suffix_v2/run_eval_random.py  --model suffix_v2_seq_prefixrandom --workers 8
-```
-
-The flip and random evaluations load the trained `suffix_v2_seq` models. They write
-`results_suffix_time_gnn_prefixflip.csv` and `results_suffix_time_gnn_prefixrandom.csv` next to the
-normal results.
-
-**Decoder structure.** This compares the event-at-a-time decoder (POPS) with a block-at-a-time decoder, on the same graph input:
+### 4a. Main table, suffix-length figure, instability table (P)
 
 ```bash
-python approach_suffix_v2/run_all_suffix.py --model suffix_v2_block --run-ids 1 2 3 4 5 --workers 8
+python approach_suffix_v2/generate_revision_results.py
 ```
+
+Output in `approach_suffix_v2/revision_results/`:
+
+| File | Content |
+|------|---------|
+| `main_table.tex`, `main_table.csv` | BOS / GES / DLS per approach and log (mean over seeds), best per log in bold, average-rank row |
+| `ges_bos_5_logs.pdf` | BOS and GES as a function of the suffix length; the gray area is the number of test samples per length |
+| `instability_changed.tex`, `instability_bos_between.tex`, `instability.csv` | perturbation test: share of changed predictions, BOS between normal and perturbed predictions |
+
+Needs: POPS (2a), oracle (2b), baselines (3a), `po_ttne_val_results.pkl` (3c) and
+`instability_summary.csv` (3g).
+
+### 4b. Significance tests (P)
+
+```bash
+python approach_suffix_v2/significance_tests.py revision-main --out-dir approach_suffix_v2/revision_results/significance
+```
+
+- POPS v3 vs. the five baselines, for GES, BOS and DLS, across the 8 logs (one score per log = mean over seeds).
+- Friedman test, then a Nemenyi post-hoc test with a critical-difference diagram if the Friedman test is
+  significant. With only two models a sign test is run instead.
+- Output: `significance_tests.txt`, `significance_tests.csv` and `cd_<table>_<metric>.png`.
+- Options: `--runs 1,2,3,4,5` (seeds to average), `--run N` (one seed), `--alpha 0.05`.
+
+### 4c. Notebook `evaluate_suffix.ipynb` (P, JupyterLab from the repository root)
+
+Run the cells from top to bottom.
+
+| Section | Shows |
+|---------|-------|
+| *Evaluate metrics using running example* | The running example of the paper (suffix of case *b*, ⟨{b3}, {b4.1, b4.2, b4.3}⟩) with the definition and equation of every metric (DLS, CFLS, POTD, Recall, GES, BOS). The code cell, `metric_example.paper_table()`, prints the metric-comparison table of the paper (Table 1) |
+| *Compare with baselines* | `generate_baseline_results.run("ttne_val")`: mean ± std per log for POPS v3, oracle and every baseline. Writes `approach_suffix_v2/baseline_results.txt` (quality) and `approach_suffix_v2/scalability_results.txt` (training / inference time, parameters). `po_source` can also be `"total"` (every baseline event its own block). The next cells run the significance tests of [4b](#4b-significance-tests-p) and show the critical-difference diagrams |
+| *Instability table (perturbation test)* | Explanation of the perturbation test and two tables per log and model (flip / random): share of changed predictions and BOS between the normal and the reordered-prefix predictions. Also writes the LaTeX tables of [4a](#4a-main-table-suffix-length-figure-instability-table-p) (`instability_*.tex`, `instability.csv`) |
+| *Results: per prefix-suffix len* | BOS / GES per suffix length, saved as PDF (`save_path`). Set `approach_results_base` to the POPS results folder to plot |
+
+The instability tables only cover the seeds that were evaluated on the reordered test sets (steps 3e–3g).
+
+### 4d. Other result files
+
+| File | Written by |
+|------|-----------|
+| `baselines/po_ttne_val_summary.csv` | step 3c: baseline GES / BOS per log, model and run, with θ |
+| `baselines/instability_summary.csv` | step 3g: instability per log, model, run and perturbation |
+| `baselines/theta_sweep.csv` | `eval_ttne_theta_sweep.py` (optional, step 3c) |
+| `approach_suffix_v2/<results folder>/run_N/results_suffix_time_gnn*.csv` | step 2: one row per log |
+| `baselines/tuning/tuning_summary.csv`, `approach_suffix_v2/tuning/tuning_summary.csv` | [§5](#5-hyperparameter-tuning-optional): every configuration, per-log score and rank |
 
 ---
 
-## 6. Results and statistical tests
+## 5. Hyperparameter tuning (optional)
 
-### Tables (`evaluate_suffix.ipynb`, `ml-jupyter-gpu`)
+The selected configurations are already written into the training scripts, so this section is only
+needed to reproduce the selection. Protocol: one configuration per model for all logs, config 0 = the
+original values plus up to 29 random configurations (sampler seed 0), training seed 0, reduced epoch
+budget, selected by the mean rank of the validation BOS over the 8 logs (BEST: DLS). Only the validation
+set is used.
 
-Open `evaluate_suffix.ipynb` in the repository root:
-
-- **Evaluate metrics using running example**: the GES / BOS / DLS values on a toy suffix.
-- **Compare with baselines**: `generate_baseline_results.run("ttne")`.
-  - It takes the mean ± std over the runs, per log, for POPS, Oracle-Sequential and the baselines. The baselines' GES/BOS come from the TTNE-derived partial order.
-  - Output: `approach_suffix_v2/baseline_results.txt` (quality) and `approach_suffix_v2/scalability_results.txt` (training / inference time, parameters).
-- **Ablation tests**: `generate_ablation_results.run()` prints the input and decoder ablation tables.
-- **Results: per prefix-suffix len**: GES / BOS as a function of suffix length. Output: `approach_suffix_v2/ges_bos_*.pdf`.
-
-### Significance tests
-
-From the repository root (`ml-jupyter-gpu`):
+**Baselines** (B, inside `baselines/`):
 
 ```bash
-python approach_suffix_v2/significance_tests.py all
+python3 tune_baselines.py --sample-configs     # once: writes tuning/configs_<MODEL>.json
+python3 tune_baselines.py --models SuTraN_NDA ED_LSTM SEP_LSTM Sets2Sets PDFA_bucket --workers 10
+python3 select_best_configs.py                 # -> tuning/tuning_summary.csv, tuning/best_configs.json
 ```
 
-- For each metric (GES, BOS, DLS), the test runs across the 8 logs (block = log, score = mean over runs).
-- It runs a Friedman test, then a Nemenyi post-hoc test with a critical-difference diagram if the Friedman test is significant.
-- With only two models, it runs a sign test instead.
+**POPS** (P, repository root). Only the graph variant (`suffix_v3`) is tuned.
 
-| Mode | Comparison |
-|------|------------|
-| `main` | POPS vs SEP-LSTM, ED-LSTM, SuTraN (NDA) |
-| `ablation-input` | Graph vs Seq vs SeqFlip (`--input-variants` to choose) |
-| `ablation-decoder` | event-at-a-time vs block-at-a-time decoder (GES, BOS) |
-| `all` | all three |
+```bash
+python approach_suffix_v2/tune_pops.py --sample-configs
+python approach_suffix_v2/tune_pops.py --workers 10
+python approach_suffix_v2/tune_pops.py --select    # -> approach_suffix_v2/tuning/tuning_summary.csv, best_configs.json
+```
 
-Options: `--runs 1,2,3,4,5`, `--run N`, `--alpha 0.05`. Outputs go to
-`approach_suffix_v2/significance_tests/`: `significance_tests.txt`, `significance_tests.csv` and
-`cd_<table>_<metric>.png`.
+- Finished runs are recorded in `tuning/tuning_runs.csv` and skipped on the next call. Add `--retry-failed`
+  to run failed (e.g. out-of-memory) combinations again.
+- After the selection, copy the values of `best_configs.json` into the constants of the `TRAIN_EVAL_<MODEL>.py`
+  scripts (baselines) or the `run_suffix_v3*.py` scripts (POPS), then run steps 2 and 3.
 
 ---
 
-## 7. Check partial orders in other event logs
+## 6. Log statistics
 
-`Check_logs.ipynb` (repository root, `ml-jupyter-gpu`) measures how much partial order an event log
-contains, i.e. how often events in a case share a timestamp. Use it to check whether another log is
-suitable for this approach:
+**Repeated activities inside buckets** (P, needs step 1a):
+
+```bash
+python approach_suffix_v2/repeat_stats.py     # -> approach_suffix_v2/repeat_stats.csv
+```
+
+**Partial orders in other event logs.** `Check_logs.ipynb` (repository root, P) measures how much partial
+order an event log contains, i.e. how often events in a case share a timestamp. Use it to check whether
+another log is suitable for this approach:
 
 1. Download event logs, e.g. from <https://www.processmining.org/> or <https://data.4tu.nl/>.
 2. Create a folder `all_event_logs/` in the repository root and save the logs there as `.xes` or
    `.xes.gz` files. The folder is git-ignored.
 3. Open `Check_logs.ipynb` and run the cells.
 
-For every log, the notebook reports:
-- the number of traces and variants
-- the share of traces that contain events with the same timestamp (`multiple_ts_%`)
-- the share of concurrent activities (`%_conc_act`)
-- block sizes and trace lengths
-
-The table is saved to `all_logs_analysis.csv`. The last cells of the notebook draw the block graph of
-single traces from a log.
+For every log, the notebook reports the number of traces and variants, the share of traces that contain
+events with the same timestamp (`multiple_ts_%`), the share of concurrent activities (`%_conc_act`), block
+sizes and trace lengths. The table is saved to `all_logs_analysis.csv`. The last cells draw the block graph
+of single traces from a log.

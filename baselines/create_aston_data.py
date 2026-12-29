@@ -66,6 +66,10 @@ from run_all_suffix_baselines import EVENT_LOGS, _RESULTS_BASE as SUTRAN_RESULTS
 RESULTS_BASE = SUTRAN_RESULTS
 SPLITS = ("train", "val", "test")
 
+# pm4py deep-copies the mined process tree recursively; the deeply nested trees of
+# large logs exceed Python's default limit of 1000 (RecursionError)
+sys.setrecursionlimit(10000)
+
 CASE_ID = 'case:concept:name'
 ACT_LABEL = 'concept:name'
 TIMESTAMP = 'time:timestamp'

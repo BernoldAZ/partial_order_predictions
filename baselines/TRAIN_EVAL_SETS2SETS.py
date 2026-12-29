@@ -194,7 +194,7 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
         acts_t[i, :len(acts)] = torch.tensor(acts, dtype=torch.int64)
         nb_t[i, :len(bits)] = torch.tensor(bits, dtype=torch.float32)
         po_args.append((acts, bits, t_acts, t_bits))
-        dls.append(dl_similarity(acts + [end_tok], t_acts + [end_tok]))  # with END, as the other baselines
+        dls.append(dl_similarity(acts, t_acts))  # without END, as POPS and the TTNE baselines
     with ProcessPoolExecutor(max_workers=GES_WORKERS) as pool:
         ges = list(pool.map(ges_exact_compute_sample, po_args, chunksize=4))
     bo_order, bo_content, bo_comb = (list(v) for v in zip(*[bucket_order_similarity(*a) for a in po_args]))
@@ -210,6 +210,7 @@ def train_eval(log_name, run_id=1, results_dir=None, do_train=True, do_eval=True
                os.path.join(results_path, 'bo_per_sample.pt'))
     avg_results = {
         "DL sim": sum(dls) / n,
+        "dls_no_end": True,
         "ges_exact": sum(ges) / n,
         "bo_order_sim": sum(bo_order) / n,
         "bo_content_f1": sum(bo_content) / n,

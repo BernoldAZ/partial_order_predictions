@@ -1,0 +1,17 @@
+\begin{table}[t]
+\caption{Parameters (automaton: transition probabilities), training time, and inference time per test sample, mean over logs and seeds.}
+\label{tab:costs}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & ED- & SEP- &  &  & Sets2 &  \\
+ & LSTM & LSTM & SuTraN & Automaton & Sets & POPS \\
+\midrule
+Params & 467k & 79k & 1.9M & 1.8k & 685k & 465k \\
+Train (min) & 41.3 & 4.5 & 43.0 & 0.6 & 11.6 & 7.8 \\
+Infer. (ms) & 0.35 & 1.70 & 9.45 & 0.01 & 2.69 & 0.69 \\
+\bottomrule
+\end{tabular}
+\end{table}

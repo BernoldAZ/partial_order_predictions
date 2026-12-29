@@ -2,50 +2,6 @@ import os
 import numpy as np
 import pandas as pd
 
-ABLATION_CONFIGS = {
-    "input": {
-        "title": "ABLATION: Input structure (block-at-a-time v2)",
-        "extra_metrics": [
-            ("DL sim ↑", "dl_similarity", "↑", lambda v: f"{v:.2f}"),
-        ],
-        "variants": {
-            "Graph": {
-                #"results_sub": "approach_suffix_v2/results_time_gatv2_gru_block_v2", # decoder Block by Block
-                "results_sub": "approach_suffix_v2/results_time_gatv2_gru_nb_v2_actnb",
-                "csv_file":    "results_suffix_time_gnn.csv",
-            },
-            "Seq": {
-                #"results_sub": "approach_suffix_v2/results_time_gatv2_seq_gru_block_v2", # decoder Block by Block
-                "results_sub": "approach_suffix_v2/results_time_gatv2_seq_gru_nb_v2_actnb",
-                "csv_file":    "results_suffix_time_gnn.csv",
-            },
-            "Seq reversed": {
-                #"results_sub": "approach_suffix_v2/results_time_gatv2_seq_gru_block_v2", # decoder Block by Block
-                "results_sub": "approach_suffix_v2/results_time_gatv2_seq_gru_nb_v2_actnb",
-                "csv_file":    "results_suffix_time_gnn_prefixflip.csv",
-            },
-            "Seq random": {
-                #"results_sub": "approach_suffix_v2/results_time_gatv2_seq_gru_block_v2", # decoder Block by Block
-                "results_sub": "approach_suffix_v2/results_time_gatv2_seq_gru_nb_v2_actnb",
-                "csv_file":    "results_suffix_time_gnn_prefixrandom.csv",
-            },
-        },
-    },
-    "decoder": {
-        "title": "ABLATION: Decoder structure (graph input, v2)",
-        "variants": {
-            "Block-at-a-time": {
-                "results_sub": "approach_suffix_v2/results_time_gatv2_gru_block_v2",
-                "csv_file":    "results_suffix_time_gnn.csv",
-            },
-            "Event-at-a-time": {
-                "results_sub": "approach_suffix_v2/results_time_gatv2_gru_nb_v2_actnb",
-                "csv_file":    "results_suffix_time_gnn.csv",
-            },
-        },
-    },
-}
-
 METRICS = [
     ("GES ↑",        "ges_exact",      "↑", lambda v: f"{v:.2f}"),
     ("BO order ↑",   "bo_order_sim",   "↑", lambda v: f"{v:.2f}"),
@@ -97,11 +53,6 @@ def load_variant(cfg):
         run_dfs.append(pd.read_csv(path))
         run_id += 1
     return run_dfs
-
-
-def run():
-    for ablation in ABLATION_CONFIGS.values():
-        run_ablation(ablation["title"], ablation["variants"], METRICS + ablation.get("extra_metrics", []))
 
 
 def run_ablation(title, variants, metrics):

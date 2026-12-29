@@ -12,13 +12,7 @@ SPLIT_SUMMARY_CSV = "baselines/split_summary_sutran_best.csv"  # test_pairs per 
 ONLY_RUN = None  # set to None to aggregate over all runs
 
 OWN_CONFIGS = {
-    "Graph_v2": {
-        # "results_sub": "approach_suffix_v2/results_time_gatv2_gru_block_v2", # decoder Block by Block
-        "results_sub": "approach_suffix_v2/results_time_gatv2_gru_nb_v2_actnb", # decoder Event by Event
-        "csv_file":    "results_suffix_time_gnn.csv",
-    },
     "Graph_v3": {
-        # "results_sub": "approach_suffix_v2/results_time_gatv2_gru_block_v2", # decoder Block by Block
         "results_sub": "approach_suffix_v2/results_time_gatv2_gru_nb_v3_actnb", # decoder Event by Event
         "csv_file":    "results_suffix_time_gnn.csv",
     },
