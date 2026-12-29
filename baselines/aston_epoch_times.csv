@@ -1,2 +1,9 @@
 log,n_train,n_val,device,workers,train_s,val_s,epoch_s,est_150_epochs_h,error
-Sepsis,,,,2,,,,,exit code 1: FileNotFoundError: [Errno 2] No such file or directory: '/app/results_per_log/Sepsis/aston_data.pkl'
+BPIC15_1,22888,2819,cuda:0,3,1211.86,75.26,1287.12,53.63,
+BPIC15_2,17015,1610,cuda:0,3,1233.99,57.08,1291.07,53.79,
+BPIC15_3,26976,2648,cuda:0,3,1525.1,72.97,1598.08,66.59,
+BPIC15_4,17584,1340,cuda:0,3,637.57,20.38,657.95,27.41,
+BPIC15_5,21201,1176,cuda:0,3,797.1,12.3,809.4,33.72,
+Sepsis,5830,1383,cuda:0,3,25.96,2.34,28.3,1.18,
+BPI_Challenge_2012_A,33756,7546,cuda:0,3,38.46,4.76,43.22,1.8,
+BPI_Challenge_2012_O,15041,3793,cuda:0,3,29.29,3.34,32.63,1.36,
