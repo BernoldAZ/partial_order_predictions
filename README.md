@@ -27,7 +27,7 @@ point. All of them use the same splits and the same metric code.
 partial_order_predictions/
 ├── dockerfile                 # image "ml-jupyter-gpu"  (POPS, results, statistics)
 ├── evaluate_suffix.ipynb      # all results of the paper: metric example, comparison, significance, instability, plots
-├── Check_logs.ipynb           # statistics on concurrency in event logs
+├── Check_logs.ipynb           # statistics and splits of 24 public event logs, trace graphs
 ├── approach_suffix_v2/        # our approach (POPS)
 │   ├── Logs/                  # raw event logs (.xes / .xes.gz)
 │   ├── Generate_splits.ipynb  # preprocessing for POPS
@@ -422,12 +422,18 @@ python approach_suffix_v2/repeat_stats.py     # -> approach_suffix_v2/repeat_sta
 order an event log contains, i.e. how often events in a case share a timestamp. Use it to check whether
 another log is suitable for this approach:
 
-1. Download event logs, e.g. from <https://www.processmining.org/> or <https://data.4tu.nl/>.
+1. Download event logs, e.g. from <https://www.processmining.org/>,
+   <https://github.com/ERamaM/PredictiveMonitoringDatasets/tree/master/raw_datasets> or <https://data.4tu.nl/>.
 2. Create a folder `all_event_logs/` in the repository root and save the logs there as `.xes` or
    `.xes.gz` files. The folder is git-ignored.
 3. Open `Check_logs.ipynb` and run the cells.
 
-For every log, the notebook reports the number of traces and variants, the share of traces that contain
-events with the same timestamp (`multiple_ts_%`), the share of concurrent activities (`%_conc_act`), block
-sizes and trace lengths. The table is saved to `all_logs_analysis.csv`. The last cells draw the block graph
-of single traces from a log.
+The notebook uses the same preprocessing and chronological split as the paper and produces:
+
+- **Statistics table** (`all_logs_table.csv`): one row per log with cases, events, activities, variants,
+  average case length, share of tied cases and tied events, average size of the buckets with ≥ 2 events, and the number of
+  train / validation / test cases and test samples.
+- **Split figure** (`all_event_logs_splits.png`): the train / validation / test split of every log.
+- **Trace graphs**: the block graph of single traces, for BPIC 15.5 and Sepsis.
+
+We ran it on 24 logs, including the 8 logs of the paper.

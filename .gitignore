@@ -11,6 +11,8 @@ all_event_logs/
 # Experiment results baselines: keep metrics, drop large tensors
 baselines/results_per_log/**/*_tensordataset*.pt
 baselines/results_per_log/**/*_new_block_labels.pt
+baselines/results_per_log/**/aston_data.pkl
+baselines/results_per_log/**/petri_net.pnml
 
 # Experiment results pops
 approach_suffix_v2/results_per_log/
@@ -18,7 +20,7 @@ approach_suffix_v2/results_per_log/
 # Latex documents
 latex/
 
-# Revision planning documents (IJCAI resubmission)
+# Revision planning documents 
 .claude/
 REVISION_PLAN.md
 spec/
